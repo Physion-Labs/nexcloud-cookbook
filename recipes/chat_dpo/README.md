@@ -24,6 +24,11 @@ other forms in `nextron-cloud guide dpo`.
 
 ## Results
 
+![DPO loss by step for each model](results/headline.png)
+
+Figure 1. **DPO loss at steps 1, 7 and 14 for each model.** The dashed line marks ln 2 = 0.693, the loss of a
+model that prefers neither reply.
+
 The loss is exactly 0.693 (ln 2) at step 1 and falls as the model prefers the chosen replies. Each step trains on
 pairs it has not seen yet, so a falling loss means the preference carries over to new pairs.
 

@@ -38,6 +38,11 @@ each video setting costs are in the SDK guide's
 
 ## Results
 
+![Held-out bounce counts answered correctly: base and fine-tuned](results/headline.png)
+
+Figure 1. **Held-out clips answered correctly, out of 100.** Qwen3.8-27B before and after full fine-tuning;
+Gemma-4-26B-A4B after LoRA (no base result reported).
+
 Measured with `evaluate.py` on the 100 held-out clips, 3 epochs on one 8-GPU node each (2026-11-23):
 
 | Model | Training | Video settings | Steps | Charged | Count right | Count and walls |

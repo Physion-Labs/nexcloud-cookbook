@@ -24,6 +24,11 @@ variant whose steps are sized to fill the trainer's rows, `--steps 8 --rows 1 --
 
 ## Results
 
+![MATH-500 before and after Serverless RL for each model](results/headline.png)
+
+Figure 1. **MATH-500 accuracy before training and at the last RL step, one pair of bars per run.** The runs
+are the rows of the table below.
+
 | Model | Step sizing | MATH-500 | Trained tokens/s/GPU |
 |---|---|---|---|
 | `qwen3.8-27b` | 64 problems | 35.0% -> 78.0% in 10 steps | 2,245 |

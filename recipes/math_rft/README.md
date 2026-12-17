@@ -23,6 +23,11 @@ python recipes/math_rft/train.py --yes           # train; prints each round
 
 ## Results
 
+![Training reward and reply length by RFT round](results/headline.png)
+
+Figure 1. **Training reward and reply length at each RFT round.** Rewards are on each round's own training
+prompts, not on a held-out test.
+
 Qwen3.8-27B, one node of 8 H100:
 
 | round | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |

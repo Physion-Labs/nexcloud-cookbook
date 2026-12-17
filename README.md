@@ -26,6 +26,11 @@ export NEXTRON_API_KEY="nk_live_..."       # create one in the console under API
 | [`image_sft`](recipes/image_sft/) | Managed SFT on images | read 6,000 analog clocks, one or two to a sample; full and LoRA on the small Qwen models |
 | [`video_sft`](recipes/video_sft/) | Managed SFT on video | count a square's bounces in 800 short videos, and name the walls |
 | [`gui_grounding`](recipes/gui_grounding/) | Managed SFT, images | [GroundGUI_RL](https://huggingface.co/datasets/PrentisAI/GroundGUI_RL): click the screen element an instruction describes, tested on six public GUI-grounding benchmarks |
+| [`reaction_prediction`](recipes/reaction_prediction/) | Managed SFT, full and LoRA | [SMolInstruct](https://huggingface.co/datasets/osunlp/SMolInstruct): predict reaction products and reactants as SMILES, 1.9 million reactions |
+| [`nmr_structure_elucidation`](recipes/nmr_structure_elucidation/) | Managed SFT, full and LoRA | [NMRexp](https://huggingface.co/datasets/Zenodo-ML/NMRexp-Experimental-NMR-Spectra-16809534): a molecule's structure from its experimental NMR spectra, 1.37 million spectra |
+| [`crystal_stability`](recipes/crystal_stability/) | Managed SFT, full and LoRA | [Alexandria](https://huggingface.co/datasets/atom-int-team/alexandria): a crystal's energy above the convex hull from its structure, 1.5 million crystals |
+| [`formal_verification_dafny`](recipes/formal_verification_dafny/) | Managed SFT, full and LoRA | [Vericoding](https://github.com/Beneficial-AI-Foundation/vericoding) and related Dafny sets: write Dafny programs whose proofs the Dafny verifier accepts, 27,651 training tasks |
+| [`multimodal_videoqa`](recipes/multimodal_videoqa/) | Managed SFT on images | [Perception Test](https://github.com/google-deepmind/perception_test): answer questions about short videos from 16 frames, 7,392 questions |
 | [`chat_dpo`](recipes/chat_dpo/) | DPO | [UltraFeedback](https://huggingface.co/datasets/HuggingFaceH4/ultrafeedback_binarized): 4,000 prompts, each with a preferred and a rejected reply |
 | [`math_rft`](recipes/math_rft/) | RFT | MATH with the built-in `boxed` reward: NexCloud runs the whole loop |
 | [`math_rl`](recipes/math_rl/) | Serverless RL | MATH with your own grader |

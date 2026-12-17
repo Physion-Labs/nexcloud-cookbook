@@ -29,6 +29,11 @@ nextron-cloud inference stop inf_... --wait           # always, when you are don
 
 ## Results
 
+![Lowest and final validation loss for each learning rate](results/headline.png)
+
+Figure 1. **Lowest and final validation loss for each learning rate** on the 500 NoRobots validation
+conversations (lower is better).
+
 Qwen3.8-27B, one node of 8 H100, all weights, 448 conversations a step, 3 epochs (63 steps), validation every 6 steps:
 
 | learning rate | lowest val_loss (step) | val_loss at the end | tokens/s/GPU | cost |

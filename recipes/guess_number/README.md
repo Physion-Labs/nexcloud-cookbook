@@ -23,6 +23,11 @@ nextron-cloud rl stop rl_... --wait
 
 ## Results
 
+![Mean reward of the training games by RL step](results/headline.png)
+
+Figure 1. **Mean reward of the training games at each RL step.** A game scores 1 when the number is found,
+0 when it is not, and -1 for a malformed reply.
+
 Qwen3.8-27B, one node of 8 H100, learning rate 2e-6:
 
 | | |

@@ -35,6 +35,11 @@ SDK guide's
 
 ## Results
 
+![Exact-minute clock reading for each model: base, full fine-tuning and LoRA](results/headline.png)
+
+Figure 1. **Clocks read to the exact minute on the 238 held-out clocks, before and after 3 epochs of SFT.**
+Full fine-tuning and LoRA for each model.
+
 Measured 2026-11-23 on NexCloud, one node of 8 H100, 3 epochs, batch 264 (69 steps), full at lr 2e-5, LoRA (rank 32)
 at lr 2e-4. Held-out: 238 clocks to read, 62 pairs to compare. "Base" is the model before training, given 512 tokens
 to reason (`qwen3.5-4b`: 16, it answers at once).

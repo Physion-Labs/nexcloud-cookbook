@@ -44,6 +44,11 @@ a one-line program and stops if the sandbox does not run it, so a missing sandbo
 
 ## Results
 
+![Qwen3.8-27B solves 44.3% of test problems before RL and 54.1% after 6 steps](results/headline.png)
+
+Figure 1. **All tests pass on 44.3% of the 687 test problems before training and on 54.1% after 6 RL steps.**
+Qwen3.8-27B, one episode per problem.
+
 Qwen3.8-27B, one node of 8 H100, learning rate 2e-6, the sandbox on a laptop (16 programs at a time):
 
 | | |
