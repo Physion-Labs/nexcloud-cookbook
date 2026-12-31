@@ -170,7 +170,9 @@ epoch on 100,000 samples, the same as rank 32 (17.18; −0.02, 95% CI −0.56 to
 reported run uses 4e-4. No full fine-tuning run diverged.
 
 **Routed experts.** NexCloud's LoRA adapts every linear layer of the language model except the routed experts of a
-mixture-of-experts model; full fine-tuning trains all weights.
+mixture-of-experts model; full fine-tuning trains all weights. This applies to `gemma-4-26b-a4b`, which is a mixture
+of experts. `qwen3.8-27b`, the model of the headline result above, is dense, so LoRA adapts all of its linear layers
+there and the gap on Qwen is not explained by skipped experts.
 
 ## Limits
 

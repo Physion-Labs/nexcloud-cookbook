@@ -8,8 +8,10 @@ trains on the 7,392 questions of its official train split (1,955 clips) and is t
 clips of its validation split.
 
 **Fine-tuning raises test accuracy from 65.3% (untrained model) to 83.2% with LoRA and 85.2% with full fine-tuning:
-+17.9 points (95% CI 16.1 to 19.7) and +19.9 points (18.0 to 21.7).** Both runs train 3 epochs on one node of 8 H100s,
-with the same data and settings except the method and learning rate. NexCloud bills both methods at the same per-token
++17.9 points (95% CI 16.1 to 19.7) and +19.9 points (18.0 to 21.7).** Counting the untrained model's unreadable
+replies (7.65%) as chance guesses instead of wrong, the gains are +15.3 points (95% CI 13.6 to 17.1) and +17.3 (15.6 to
+19.1). Both runs train 3 epochs on one node of 8 H100s, with the same data and settings except the method and learning
+rate. NexCloud bills both methods at the same per-token
 price: **$80.24** per run (80.2 million billed tokens). From submission to a servable model, full fine-tuning took
 **1 h 45 min** and LoRA **1 h 12 min**.
 
@@ -24,6 +26,10 @@ Figure 1. **Test accuracy (%)**, overall and by Perception Test question area. T
 under the same evaluation protocol. Gain over the untrained model: full fine-tuning +19.9 (95% CI 18.0 to 21.7), LoRA
 +17.9 (16.1 to 19.7). Full − LoRA in this run: +1.99 (0.81 to 3.16); by area in
 [results/results.md](results/results.md), Table 5.
+
+**Question wording.** 74% of test questions (2,689 of 3,621) have the same wording, question and options, as a training
+question, though on a different clip. On the 932 with unseen wording, full fine-tuning scores 82.30%, LoRA 80.69% and
+the untrained model 66.85% (Table 4 in [results/results.md](results/results.md)).
 
 Table 1. **Training.**
 
@@ -97,7 +103,8 @@ python recipes/multimodal_videoqa/evaluate.py compare recipes/multimodal_videoqa
   endpoint. Both fine-tuned models answer with a single letter.
 - **Scoring.** A bare letter, the exact text of one option, or a letter followed by ".", ")", ":" or a space counts as
   that option; anything else is wrong. The untrained model gives no readable answer on 7.65% of questions; the
-  fine-tuned models on none.
+  fine-tuned models on none. Counting those 277 replies as chance guesses (1 in 3), the untrained model scores 67.84%
+  and the gains are +15.35 (LoRA) and +17.33 (full fine-tuning) points.
 - **Vision encoder.** NexCloud keeps the vision encoder frozen in both methods; full fine-tuning trains all
   language-model weights, LoRA trains rank-32 adapters on them.
 - **Run-to-run differences.** Greedy decoding on NexCloud is not bit-identical across runs, so scores can differ

@@ -89,6 +89,12 @@ python recipes/reaction_prediction/evaluate.py compare recipes/reaction_predicti
 - **Prompt.** The user turn exactly as stored in `test.jsonl`, no system prompt; thinking mode is not requested.
 - **Decoding.** Greedy (temperature 0), one reply, `max_tokens` 512. The fine-tuned replies average 49 tokens (3 LoRA
   replies reach the limit). The untrained model explains at length: 8,184 of its 8,218 replies reach the limit.
+- **What the untrained 0.00% is.** The untrained model does not do what the prompt asks: instead of one tagged SMILES
+  answer it writes a free-form explanation, so 99.6% of its replies reach the 512-token limit before any answer and
+  only 6 of 8,218 contain a `<SMILES>` tag at all. The floor is not only formatting, though. Scoring every
+  SMILES-like string anywhere in those replies — inside tags even when unclosed, inside backticks, and on the last
+  line, about 13 candidates per reply — still gives 0.01%. So the untrained model does not
+  produce the right chemistry either; fine-tuning teaches both the format and the chemistry.
 - **Scoring.** The answer is the text between the first `<SMILES>` and the next `</SMILES>`. Answer and reference are
   split into molecules at `.`, canonicalised with RDKit (atom maps cleared, stereochemistry kept) and compared as sets.
   An unparsable answer is a miss. 32 test items have more than one accepted answer (rows with the same task and input).

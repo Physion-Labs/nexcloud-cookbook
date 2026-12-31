@@ -4,7 +4,7 @@
 [![nextron-cloud on PyPI](https://img.shields.io/pypi/v/nextron-cloud?label=nextron-cloud)](https://pypi.org/project/nextron-cloud/)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-Tested recipes for [NexCloud](https://nexcloud.physionlabs.ai). Each one is a real task with the settings we
+Tested recipes for [NexCloud](https://physionlabs.ai/nexcloud) ([docs](https://docs.physionlabs.ai/nexcloud/overview), [console](https://nexcloud.physionlabs.ai)). Each one is a real task with the settings we
 measured, the command that runs it and the results it got on the live service.
 
 ```bash
@@ -31,11 +31,15 @@ export NEXTRON_API_KEY="nk_live_..."       # create one in the console under API
 | [`crystal_stability`](recipes/crystal_stability/) | Managed SFT, full and LoRA | [Alexandria](https://huggingface.co/datasets/atom-int-team/alexandria): a crystal's energy above the convex hull from its structure, 1.5 million crystals |
 | [`formal_verification_dafny`](recipes/formal_verification_dafny/) | Managed SFT, full and LoRA | [Vericoding](https://github.com/Beneficial-AI-Foundation/vericoding) and related Dafny sets: write Dafny programs whose proofs the Dafny verifier accepts, 27,651 training tasks |
 | [`multimodal_videoqa`](recipes/multimodal_videoqa/) | Managed SFT on images | [Perception Test](https://github.com/google-deepmind/perception_test): answer questions about short videos from 16 frames, 7,392 questions |
+| [`chess_puzzles`](recipes/chess_puzzles/) | Managed SFT, full | [Lichess puzzle database](https://database.lichess.org/#puzzles): the full solution line of a chess puzzle from its position, 3.8 million puzzles |
+| [`dafny_distillation`](recipes/dafny_distillation/) | Managed SFT, full | distillation: a 27B teacher's verified answers, added to the gold solutions, train a 4B student to write Dafny the verifier accepts, on [Vericoding](https://github.com/Beneficial-AI-Foundation/vericoding) and related Dafny sets |
+| [`instruction_following`](recipes/instruction_following/) | Managed SFT, full, three stages | follow length, format and wording rules ("use exactly 3 bullet points"), from public instruction-following data and verified replies |
 | [`chat_dpo`](recipes/chat_dpo/) | DPO | [UltraFeedback](https://huggingface.co/datasets/HuggingFaceH4/ultrafeedback_binarized): 4,000 prompts, each with a preferred and a rejected reply |
 | [`math_rft`](recipes/math_rft/) | RFT | MATH with the built-in `boxed` reward: NexCloud runs the whole loop |
 | [`math_rl`](recipes/math_rl/) | Serverless RL | MATH with your own grader |
 | [`guess_number`](recipes/guess_number/) | Serverless RL | a multi-turn game: find a hidden number from "too low" / "too high" |
 | [`code_rl`](recipes/code_rl/) | Serverless RL | competitive programming: your code runs each solution's tests in a sandbox, a failed solution gets one more attempt |
+| [`robotics_spatial_rl`](recipes/robotics_spatial_rl/) | Serverless RL, images | spatial reasoning for robots: [SAT](https://huggingface.co/datasets/array/SAT) and [XVR](https://huggingface.co/datasets/Jaehwisong/XVR) questions on images, tested on ten spatial-reasoning benchmarks |
 | [`code`](docs/recipes.md#code-multi-turn-with-a-tool) | Serverless RL, `tinker` SDK | competitive programming: two turns with a tool, the generated code runs in a sandbox (tinker-cookbook's `code_rl`, unchanged) |
 | tinker-cookbook `math`, `gsm8k`, `sl` | Serverless RL, `tinker` SDK | [tinker-cookbook](https://github.com/thinking-machines-lab/tinker-cookbook)'s recipes, unchanged |
 

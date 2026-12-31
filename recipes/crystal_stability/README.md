@@ -8,13 +8,14 @@ and fractional coordinates; the model answers `ANSWER: <number>`. The training d
 from [Alexandria](https://huggingface.co/datasets/atom-int-team/alexandria) (PBE), and the model is tested on 5,000
 crystals whose formulas never occur in training.
 
-**Full fine-tuning beats LoRA on this task: mean absolute error 0.037 vs 0.046 eV/atom, 19% lower (−0.0088 eV/atom, 95%
-CI −0.0102 to −0.0075).** Full fine-tuning puts 77.0% of predictions within 0.05 eV/atom of the DFT value, LoRA 70.7%
-and a constant guess 18.8%. Both runs train 1 epoch on one node of 8 H100s, with the same data and settings except the
-method and learning rate. NexCloud bills both methods at the same per-token price: **$614.07** per run (614.1 million
-billed tokens). Training took **8 h 35 min** (full fine-tuning) and **7 h 47 min** (LoRA). With 100,000 training samples
-instead of 1,500,000, the errors are about 2.7–2.9 times higher (0.107 vs 0.124 eV/atom); full fine-tuning is lower at
-both sizes.
+**Full fine-tuning beats LoRA on this task: mean absolute error 0.037 vs 0.046 eV/atom, 19% lower (−0.0088 eV/atom,
+95% CI −0.0102 to −0.0075).** Full fine-tuning puts 77.0% of predictions within 0.05 eV/atom of the DFT value and LoRA
+70.7%. Against the baselines the gain is far larger: full fine-tuning has **87% lower error than a constant guess**
+(MAE 0.292, 18.8% within 0.05 eV/atom) and **90% lower than the untrained model** (MAE 0.360, 21.6%). Both runs train
+1 epoch on one node of 8 H100s, with the same data and settings except the method and learning rate. NexCloud bills
+both methods at the same per-token price: **$614.07** per run (614.1 million billed tokens). Training took **8 h 35
+min** (full fine-tuning) and **7 h 47 min** (LoRA). With 100,000 training samples instead of 1,500,000, the errors are
+about 2.7–2.9 times higher (0.107 vs 0.124 eV/atom); full fine-tuning is lower at both sizes.
 
 ## Results
 
@@ -28,7 +29,21 @@ Figure 1. **Test results.** Share of the 5,000 test crystals predicted within ea
 The constant guess predicts 0.177 eV/atom (the median of the 5,020,666-entry training pool) for every crystal. Full −
 LoRA: MAE −0.0088 eV/atom (95% CI −0.0102 to −0.0075); within 0.05 eV/atom +6.3 points (5.1 to 7.4).
 
-Table 1. **Training.** Billed amounts, from NexCloud's job records.
+Table 1. **Baselines.** The same 5,000 test crystals; the untrained model is Qwen3.8-27B with no fine-tuning.
+
+| | MAE (eV/atom) | Within 0.05 eV/atom |
+|---|---|---|
+| Constant guess (0.177 eV/atom) | 0.292 | 18.8% |
+| Untrained, zero-shot (prompt as stored, 32 reply tokens) | 0.360 | 21.6% |
+| Untrained, one-shot (one training example first, 1,024 reply tokens) | 0.348 | 22.4% |
+| LoRA | 0.046 | 70.7% |
+| Full fine-tuning | 0.037 | 77.0% |
+
+Every untrained reply parses, but the model has the format without the physics: it answers `ANSWER: 0.0` for 4,947 of
+the 5,000 crystals (4,025 with the one-shot example), so it scores worse than the constant guess. We did not compare
+against a dedicated materials model (CHGNet, M3GNet, MACE).
+
+Table 2. **Training.** Billed amounts, from NexCloud's job records.
 
 | | Full fine-tuning | LoRA |
 |---|---|---|

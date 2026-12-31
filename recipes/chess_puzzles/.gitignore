@@ -1,0 +1,7 @@
+data/
+results/*_test.jsonl
+results/*_dev.jsonl
+__pycache__/
+results/*_chessbench.jsonl
+results/*_matched.jsonl
+results/*.billing.json
