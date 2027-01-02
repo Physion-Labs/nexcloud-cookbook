@@ -393,7 +393,7 @@ def stop_run(client, run_id, name) -> None:
                     break
                 except Exception as e:  # noqa: BLE001
                     if attempt == 2:
-                        print(f"!!! STOP IT BY HAND: nextron-cloud inference stop {rid}   ({e})", flush=True)
+                        print(f"!!! STOP IT BY HAND: nexcloud inference stop {rid}   ({e})", flush=True)
                     time.sleep(5)
     finally:
         for s, h in old.items():
@@ -461,7 +461,7 @@ def run(client, a) -> None:
 def run_bill(client, run_id: str, path: Path) -> None:
     """Free: print NexCloud's bill for the stopped run (jobs.billing) and save it next to the replies.
     Informational only: a failure prints a note and the replies are untouched. Right after the stop the bill can
-    still read "held"; `nextron-cloud jobs billing <run id>` shows the settled charge later."""
+    still read "held"; `nexcloud jobs billing <run id>` shows the settled charge later."""
     try:
         b = client.jobs.billing(run_id).model_dump()
         print(json.dumps({"run_id": run_id, "billing": b.get("billing"),
@@ -473,7 +473,7 @@ def run_bill(client, run_id: str, path: Path) -> None:
         print(f"bill saved to {path}", flush=True)
     except Exception as e:  # noqa: BLE001
         print(f"note: could not read the bill of {run_id} ({type(e).__name__}: {str(e)[:120]}); "
-              f"see it with: nextron-cloud jobs billing {run_id}", flush=True)
+              f"see it with: nexcloud jobs billing {run_id}", flush=True)
 
 
 # ---------------------------------------------------------------- statistics
@@ -522,8 +522,8 @@ def main() -> None:
     a = ap.parse_args()
 
     if a.cmd == "run":
-        from nextron_cloud import NexTron
-        run(NexTron(), a)
+        from nexcloud import NexCloud
+        run(NexCloud(), a)
         return
     if a.stop_at_mate and a.prompt == "matched":
         raise SystemExit("--stop-at-mate is for the standard prompt (the matched rule already accepts only the moves)")

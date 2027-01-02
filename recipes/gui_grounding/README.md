@@ -7,7 +7,7 @@ call at `[x, y]` on a 0–1000 grid. A click is correct if it lands inside the t
 are the train split of [GroundGUI_RL](https://huggingface.co/datasets/PrentisAI/GroundGUI_RL) (9,241 instructions on
 8,137 desktop screenshots from 64 apps), and the model is tested on six public benchmarks.
 
-Full fine-tuning and LoRA each train 3 epochs on one node of 8 H100s, in **35 min** (full) and **20 min** (LoRA) of
+Full fine-tuning and LoRA each train 3 epochs, in **35 min** (full) and **20 min** (LoRA) of
 training time, for **$24.84** per run either way (62.1 million billed tokens). On all six benchmarks, at full
 screenshot resolution, both fine-tuned models beat the untrained model under the same evaluation protocol: LoRA by 6.6
 to 45.2 points and full fine-tuning by 5.1 to 44.4 (for example **43.5% → 80.3%** with LoRA and **80.2%** with full
@@ -60,8 +60,8 @@ Details, the dev-set learning-rate choice and the commands are in [results/resul
 and replies are written under `recipes/gui_grounding/`.
 
 ```bash
-pip install "nextron-cloud==0.1.0rc57" "openai==1.109.1" "pillow==13.0.0" "pyarrow==22.0.0" "numpy==2.3.4"
-export NEXTRON_API_KEY=nk_live_...
+pip install "nexcloud>=0.4.0" "openai==1.109.1" "pillow==13.0.0" "pyarrow==22.0.0" "numpy==2.3.4"
+export NEXCLOUD_API_KEY=nk_live_...
 
 # 1. Data (free): downloads six public sources at pinned revisions (about 11.7 GB) and builds train/dev/test files.
 #    About 20 GB of disk at the end (estimate).
@@ -116,7 +116,7 @@ fine-tuning; for LoRA use `train_type=lora`, add `--param lora_rank=32 --param l
 `learning_rate=5e-5,1e-4,2e-4,4e-4`.
 
 ```bash
-nextron-cloud sweep --name gui-lr-full --model qwen4-35b-a3b --dataset ds_... --layout 1x8-h100 \
+nexcloud sweep --name gui-lr-full --model qwen4-35b-a3b --dataset ds_... \
     --param train_type=full --param num_train_epochs=1 --param batch_size=64 --param lr_scheduler_type=cosine \
     --param warmup_ratio=0.03 --param weight_decay=0.1 --param max_grad_norm=1.0 --param seed=42 \
     --param image_tokens=2048 --grid learning_rate=1.25e-6,2.5e-6,5e-6,1e-5      # add --yes to start the jobs

@@ -1,13 +1,13 @@
 """Competitive programming with tests as the reward: the model writes a Python solution, your code runs it against
 the problem's tests in a sandbox, tells the model what failed, and it gets one more attempt.
 
-Same problems (DeepCoder: Codeforces, TACO, PrimeIntellect, LiveCodeBench), tests and grader as `nextron-cookbook run
-code`, taken from tinker-cookbook; the loop is our own. Needs `nextron-cloud`, `nextron-cookbook` and a SandboxFusion
+Same problems (DeepCoder: Codeforces, TACO, PrimeIntellect, LiveCodeBench), tests and grader as `nexcloud-cookbook run
+code`, taken from tinker-cookbook; the loop is our own. Needs `nexcloud`, `nexcloud-cookbook` and a SandboxFusion
 container next to this loop (README.md): model-written code runs there, never in this process.
 
-    export NEXTRON_API_KEY=nk_live_... SANDBOX_URL=http://127.0.0.1:8080/run_code
+    export NEXCLOUD_API_KEY=nk_live_... SANDBOX_URL=http://127.0.0.1:8080/run_code
     python recipes/code_rl/train.py rl_... --eval-every 6     # a ready RL run: 6 steps
-    nextron-cloud rl stop rl_... --wait                                 # if the loop did not reach its end
+    nexcloud rl stop rl_... --wait                                 # if the loop did not reach its end
 
 A problem's episodes are compared with each other; an episode is its one or two replies with one reward.
 """
@@ -17,7 +17,7 @@ import asyncio
 import json
 import time
 
-from nextron_cloud import Episode, NexTron
+from nexcloud import Episode, NexCloud
 from tinker_cookbook.recipes.code_rl.code_env import load_deepcoder_tasks
 from tinker_cookbook.recipes.code_rl.code_grading import extract_code_from_model, sandbox_check_correctness
 
@@ -98,7 +98,7 @@ def main():
         raise SystemExit("the sandbox did not run a one-line program: start SandboxFusion and set SANDBOX_URL (README.md)")
     train = load_deepcoder_tasks("train")
     test = load_deepcoder_tasks("test")
-    with NexTron().rl.connect(args.run, log_dir=args.log_dir) as live:
+    with NexCloud().rl.connect(args.run, log_dir=args.log_dir) as live:
         def evaluate(step):
             started = time.time()
             games = play(live, test, 1, args.max_tokens)

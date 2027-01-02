@@ -19,7 +19,7 @@ class Recipe:
     args: dict
     needs: str = ""           # what must be set up first
     min_context: int = 9216   # the RL run's max context this recipe needs
-    extra: str = ""           # pip extra of nextron-cookbook that brings the recipe's dependencies
+    extra: str = ""           # pip extra of nexcloud-cookbook that brings the recipe's dependencies
 
 
 RECIPES = {

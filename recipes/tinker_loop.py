@@ -1,9 +1,9 @@
 """The smallest RL loop on a NexCloud RL run: sample, score, train one step, sample again. It uses the tinker SDK and,
 for the chat template and stop sequences only, tinker-cookbook's renderer (pip install tinker tinker-cookbook).
 
-    eval "$(nextron-cloud rl env rl_...)"      # TINKER_BASE_URL, TINKER_API_KEY
+    eval "$(nexcloud rl env rl_...)"      # TINKER_BASE_URL, TINKER_API_KEY
     python recipes/tinker_loop.py
-    nextron-cloud rl stop rl_... --wait        # if the loop did not reach its end
+    nexcloud rl stop rl_... --wait        # if the loop did not reach its end
 
 The reward here is a toy (a reply that is a prime number scores 1). Everything in this file runs on your machine;
 the RL run samples and trains.
@@ -38,7 +38,7 @@ def datum(tokens, logprobs, advantage):
 served = tinker.RestClient().get_server_capabilities().result().supported_models[0].model_name
 if served != MODEL:
     raise SystemExit(f"This RL run trains {served}. The chat template and tokenizer of this loop are {MODEL}'s: "
-                     f"start a run with `nextron-cloud rl start --model qwen3.8-27b`.")
+                     f"start a run with `nexcloud rl start --model qwen3.8-27b`.")
 
 with tinker.ServiceClient() as service:   # leaving the block ends the session: the run stops now, not 3 minutes later
     training = service.create_lora_training_client(base_model=MODEL).result()   # on NexCloud all weights are trained; rank is ignored

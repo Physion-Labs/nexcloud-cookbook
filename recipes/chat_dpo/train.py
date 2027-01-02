@@ -1,6 +1,6 @@
 """DPO on UltraFeedback preference pairs: the model learns to prefer the chosen reply over the rejected one.
 
-    export NEXTRON_API_KEY=nk_live_...
+    export NEXCLOUD_API_KEY=nk_live_...
     python recipes/chat_dpo/data.py                  # ultrafeedback_pairs.jsonl
     python recipes/chat_dpo/train.py                 # uploads it, prints the steps and the price; starts nothing
     python recipes/chat_dpo/train.py --yes           # start the job, follow it, print the loss
@@ -9,7 +9,7 @@ import argparse
 import hashlib
 from pathlib import Path
 
-from nextron_cloud import NexTron
+from nexcloud import NexCloud
 
 
 def uploaded(client, path, name):
@@ -29,7 +29,7 @@ def main():
     parser.add_argument("--learning-rate", type=float, help="the model's default if not given")
     parser.add_argument("--yes", action="store_true", help="start the job (it is charged per trained token)")
     args = parser.parse_args()
-    client = NexTron()
+    client = NexCloud()
     pairs = uploaded(client, "ultrafeedback_pairs.jsonl", "ultrafeedback pairs")
     params = {"train_type": "dpo", "num_train_epochs": args.epochs, "beta": args.beta}
     if args.learning_rate:

@@ -141,8 +141,8 @@ The reward uses the same answer readers as the evaluation (`benchmarks.answer_of
 **Requirements.** Python 3.12 and a NexCloud API key. Every command runs from the root of this repository.
 
 ```bash
-pip install "nextron-cloud==0.3.1" "openai==1.59.7" "pillow==13.0.0" "pyarrow==26.0.1" "numpy==2.1.3"
-export NEXTRON_API_KEY=nk_live_...
+pip install "nexcloud==0.4.0" "openai==1.59.7" "pillow==13.0.0" "pyarrow==26.0.1" "numpy==2.1.3"
+export NEXCLOUD_API_KEY=nk_live_...
 
 # 1. Training data (free): downloads SAT and XVR at pinned revisions (about 88 GB, checked by sha256; XVR's images
 #    are spread over all 38 image shards) and writes pool.jsonl, dev.jsonl and 51,062 images (1.81 GB), each checked

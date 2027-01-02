@@ -73,8 +73,8 @@ def main() -> None:
         print(json.dumps({"model": MODEL, "params": params}, indent=1))
         return
 
-    from nextron_cloud import NexTron
-    client = NexTron()
+    from nexcloud import NexCloud
+    client = NexCloud()
     job_id = a.job
     if not job_id:
         train, val = upload(client, Path(a.train_file)), upload(client, Path(a.val_file))
@@ -127,7 +127,7 @@ def loss_summary(client, job_id: str) -> None:
         print(f"loss curve saved to {out}")
     except Exception as e:  # noqa: BLE001
         print(f"note: could not read the loss curve ({type(e).__name__}: {str(e)[:120]}); "
-              f"see it with: nextron-cloud jobs metrics {job_id}")
+              f"see it with: nexcloud jobs metrics {job_id}")
 
 
 if __name__ == "__main__":

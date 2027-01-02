@@ -1,6 +1,6 @@
 # Results
 
-Setup for every run: one node of 8 H100, Qwen3.8-27B, all weights trained, thinking off
+Setup for every run: Qwen3.8-27B, all weights trained, thinking off
 (`renderer_name=qwen3_8_disable_thinking`), `tinker` 0.39.0 and `tinker-cookbook` 0.6.1 unmodified, loss
 `importance_sampling`.
 
@@ -48,7 +48,7 @@ trained tokens/s/GPU, 192-225 s in total; 0.9-1.2M tokens trained per step. The 
 ## gsm8k
 
 `nexcloud-cookbook run gsm8k` from a laptop: 3 steps in 93 s straight to the run's gateway (45 s for the first,
-23-24 s after) and 44.5 / 24.7 / 24.7 s a step through the service path (API, relay, cluster agent): the relay adds
+23-24 s after) and 44.5 / 24.7 / 24.7 s a step through the service path (API, relay, agent): the relay adds
 about a second a step. `env/all/correct` 0.98, 0.94; base accuracy is already 98%, so there is nothing to gain. A step here
 trains only about 31K tokens, so the fixed cost of a step (about 7 s) dominates and tokens/s/GPU reads low (510-540).
 
@@ -83,7 +83,7 @@ learning rate 2e-6.
 | A step while replies are ~410-450 tokens | 43-48 s | about 60 s |
 | of it sampling / training | 25-29 s / 18-19 s | 34-37 s / 17-18 s plus the upload |
 
-Measured through the public API from a laptop (an RL run on each of two clusters). A step is a handful of requests
+Measured through the public API from a laptop (one RL run for each column). A step is a handful of requests
 instead of two per prompt, and only rewards are uploaded. The run's own record of a step says where the time went:
 for a step of ~1,950 replies, `generation_s` 71-80, `train_s` 62, `client_s` 4 (scoring and the network).
 

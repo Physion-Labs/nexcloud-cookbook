@@ -1,10 +1,10 @@
 # Results: Dafny program and proof generation on NexCloud
 
-All main runs, full fine-tuning (FFT) and LoRA, use the model `qwen3.8-27b` on one node of 8 H100s (`1x8-h100`). Pass counts come from
+All main runs, full fine-tuning (FFT) and LoRA, use the model `qwen3.8-27b`. Pass counts come from
 `evaluate.py score` (Dafny 4.11.0) and paired comparisons from `evaluate.py compare` (exact two-sided McNemar test,
 paired percentile bootstrap over tasks, 10,000 resamples, seed 0). Costs are billed amounts.
 
-Tested with `nextron-cloud` 0.1.0rc57.
+Tested with `nexcloud` 0.1.0rc57.
 
 ## Data
 

@@ -5,12 +5,12 @@ grade every reply on your machine, `train` on the rewards. The reward is 1 for a
 when the reply is cut at the token limit.
 
 ```bash
-pip install nextron-cloud "nextron-cookbook[math] @ git+https://github.com/Physion-Labs/nexcloud-cookbook"
-export NEXTRON_API_KEY=nk_live_...
-nextron-cloud rl start --model qwen3.8-27b --max-hours 1 --yes
-nextron-cloud rl wait rl_...
+pip install nexcloud "nexcloud-cookbook[math] @ git+https://github.com/Physion-Labs/nexcloud-cookbook"
+export NEXCLOUD_API_KEY=nk_live_...
+nexcloud rl start --model qwen3.8-27b --max-hours 1 --yes
+nexcloud rl wait rl_...
 python recipes/math_rl/train.py rl_... --steps 10 --eval-every 10           # MATH-500 at step 0 and 10
-nextron-cloud rl stop rl_... --wait
+nexcloud rl stop rl_... --wait
 ```
 
 The script ends the RL run, and a run holds one training loop: start a new run for another try, for example the

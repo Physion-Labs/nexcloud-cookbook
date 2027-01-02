@@ -363,9 +363,9 @@ def build(out: Path, frame_counts: list[int], train_clips: list[int | None], vid
 def local_check(path: Path) -> None:
     """NexCloud's own format check, run locally (no key, no network), if the SDK is installed."""
     try:
-        from nextron_cloud.data import check_file
+        from nexcloud.data import check_file
     except ImportError:
-        print("nextron-cloud not installed: skipping the local format check")
+        print("nexcloud not installed: skipping the local format check")
         return
     r = check_file(path)
     print(f"check {path.name}: ok={r.ok} samples={r.samples} image parts={r.images}" +

@@ -1,9 +1,9 @@
 """Guess the number: a multi-turn task. The model has 10 guesses at a hidden integer between 0 and 1024; your code
 answers each guess with "Too low" or "Too high"; an episode scores 1 when it finds the number.
 
-    export NEXTRON_API_KEY=nk_live_...
+    export NEXCLOUD_API_KEY=nk_live_...
     python recipes/guess_number/train.py rl_... --eval-every 5     # a ready RL run
-    nextron-cloud rl stop rl_... --wait                                       # if the loop did not reach its end
+    nexcloud rl stop rl_... --wait                                       # if the loop did not reach its end
 
 Every turn is one `sample` call for all the games still open, and a game is one episode: its replies in turn order
 with one reward, compared with the other games on the same hidden number.
@@ -13,7 +13,7 @@ import json
 import random
 import re
 
-from nextron_cloud import Episode, NexTron
+from nexcloud import Episode, NexCloud
 
 UPPER, TURNS = 1024, 10
 SYSTEM = (f"Your job is to guess an integer between 0 and {UPPER}. Output your guess in the format Guess: <guess> "
@@ -62,7 +62,7 @@ def main():
     args = parser.parse_args()
     fixed = random.Random(0).sample(range(UPPER + 1), 128)
     draw = random.Random(1)
-    with NexTron().rl.connect(args.run) as live:
+    with NexCloud().rl.connect(args.run) as live:
         def evaluate(step):
             games = play(live, fixed, 1)
             solved = [game for game in games if game["reward"] == 1.0]
@@ -83,11 +83,10 @@ def main():
                               "client_s": round(result.client_s, 1), "tokens": result.tokens,
                               "tokens_per_s_per_gpu": round(result.tokens_per_s_per_gpu or 0),
                               "rows": result.rows, "row_fill": round(result.row_fill or 0, 2)}), flush=True)
-            if args.rows and result.row_tokens:
+            if args.rows and result.row_fill:
                 # A game's turns are separate training sequences that each hold the turns before them, so a game is
                 # far more tokens than its replies: size the next step from what this one really packed, aiming at 90%.
-                per_number = result.tokens / count
-                count = max(8, int(0.9 * result.gpus * args.rows * result.row_tokens / per_number))
+                count = max(8, int(0.9 * count * args.rows / (result.rows * result.row_fill)))
         if args.eval_every:
             evaluate(args.steps)
         live.finish()   # saves the model and stops the run

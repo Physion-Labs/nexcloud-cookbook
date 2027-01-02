@@ -177,7 +177,7 @@ def stop_run(client, run_id, name) -> None:
                     break
                 except Exception as e:  # noqa: BLE001
                     if attempt == 2:
-                        print(f"!!! STOP IT BY HAND: nextron-cloud inference stop {rid}   ({e})", flush=True)
+                        print(f"!!! STOP IT BY HAND: nexcloud inference stop {rid}   ({e})", flush=True)
                     time.sleep(5)
     finally:
         for s, h in old.items():
@@ -251,8 +251,8 @@ def main() -> None:
     a = ap.parse_args()
     rows = load_rows(a.eval_file)
     if a.cmd == "run":
-        from nextron_cloud import NexTron
-        evaluate(NexTron(), a.job, Path(a.eval_file), Path(a.out), yes=a.yes, max_hours=a.max_hours)
+        from nexcloud import NexCloud
+        evaluate(NexCloud(), a.job, Path(a.eval_file), Path(a.out), yes=a.yes, max_hours=a.max_hours)
         if a.yes:
             print(json.dumps(summarise(per_item(rows, load_replies(a.out, rows))), indent=1))
     elif a.cmd == "score":

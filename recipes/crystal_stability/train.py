@@ -23,7 +23,6 @@ import sys
 from pathlib import Path
 
 MODEL = "qwen3.8-27b"
-LAYOUT = "1x8-h100"
 DEFAULT_LR = {"full": 2e-5, "lora": 2e-4}
 COMMON = {"batch_size": 512, "lr_scheduler_type": "cosine", "warmup_ratio": 0.03, "weight_decay": 0.1,
           "max_grad_norm": 1.0, "seed": 42, "max_seq_len": 65536, "eval_steps": 293}
@@ -71,16 +70,16 @@ def main() -> None:
     a = ap.parse_args()
     params = build_params(a.method, a.lr, a.epochs, a.eval_steps)
     if a.print_params:
-        print(json.dumps({"model": MODEL, "layout": LAYOUT, "params": params}, indent=1))
+        print(json.dumps({"model": MODEL, "params": params}, indent=1))
         return
 
-    from nextron_cloud import NexTron
-    client = NexTron()
+    from nexcloud import NexCloud
+    client = NexCloud()
     job_id = a.job
     if not job_id:
         train, val = upload(client, Path(a.train_file)), upload(client, Path(a.val_file))
         params["val_dataset_id"] = val.id
-        e = client.jobs.estimate(model=MODEL, dataset_id=train.id, layout=LAYOUT, params=params)
+        e = client.jobs.estimate(model=MODEL, dataset_id=train.id, params=params)
         echo = e.params or {}
         changed = {k: (v, echo.get(k)) for k, v in params.items() if echo.get(k) != v}
         if a.method == "lora":
@@ -97,7 +96,7 @@ def main() -> None:
             return
         name = f"crystal {a.method} lr={params['learning_rate']:g} {a.epochs}ep"
         key = hashlib.sha256(json.dumps([train.id, params, name], sort_keys=True).encode()).hexdigest()[:32]
-        job_id = client.jobs.create(model=MODEL, dataset_id=train.id, layout=LAYOUT, params=params, name=name,
+        job_id = client.jobs.create(model=MODEL, dataset_id=train.id, params=params, name=name,
                                     tags=["crystal_stability"], idempotency_key=key).id
         print(f"job {job_id}; it keeps running if this script stops "
               f"(wait again: python recipes/crystal_stability/train.py --job {job_id})", flush=True)

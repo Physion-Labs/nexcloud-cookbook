@@ -11,7 +11,7 @@ import json
 import re
 from pathlib import Path
 
-from nextron_cloud import NexTron
+from nexcloud import NexCloud
 
 COUNTS = {"once": 1, "twice": 2}
 
@@ -32,7 +32,7 @@ def main():
     parser.add_argument("job")
     parser.add_argument("--test", default="bounce/test.jsonl")
     args = parser.parse_args()
-    client = NexTron()
+    client = NexCloud()
     rows = [json.loads(line) for line in open(args.test)]
     root = Path(args.test).parent
     prompts = []

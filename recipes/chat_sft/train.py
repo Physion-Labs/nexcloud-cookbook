@@ -1,19 +1,18 @@
 """Chat fine-tuning on NoRobots (9,500 human-written conversations): every weight trained, steps sized for the trainer.
 
-    export NEXTRON_API_KEY=nk_live_...
+    export NEXCLOUD_API_KEY=nk_live_...
     python recipes/chat_sft/data.py                  # no_robots_train.jsonl, no_robots_val.jsonl
     python recipes/chat_sft/train.py                 # uploads them, prints the steps and the price; starts nothing
     python recipes/chat_sft/train.py --yes           # start the job, follow it, print the validation loss
 
-NexCloud packs a step by tokens, not by samples: without `batch_size` each GPU takes about 128K tokens on Qwen3.8-27B,
-which is 3 steps an epoch on this data. This script asks for the batch that gives each GPU `--tokens-per-gpu` tokens instead.
+NexCloud packs a step by tokens, not by samples: without `batch_size` this data trains in 3 steps an epoch on
+Qwen3.8-27B. This script asks for the batch that packs about `--tokens-per-step` tokens a step instead.
 """
 import argparse
 import hashlib
-import math
 from pathlib import Path
 
-from nextron_cloud import NexTron
+from nexcloud import NexCloud
 
 
 def uploaded(client, path, name):
@@ -25,33 +24,27 @@ def uploaded(client, path, name):
     return client.datasets.wait(client.datasets.upload(path, name=name).id)
 
 
-def batch_for(dataset, model, gpus, tokens_per_gpu):
-    """Samples a step so that each GPU packs about `tokens_per_gpu` tokens; a multiple of 8 and of the GPU count."""
+def batch_for(dataset, model, tokens_per_step):
+    """Samples a step so that it packs about `tokens_per_step` tokens; a multiple of 8."""
     average = dataset.tokens[model]["total"] / dataset.samples
-    multiple = math.lcm(8, gpus)
-    return max(multiple, round(tokens_per_gpu * gpus / average / multiple) * multiple)
+    return max(8, round(tokens_per_step / average / 8) * 8)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--model", default="qwen3.8-27b")
-    parser.add_argument("--layout", default="1x8-h100")
     parser.add_argument("--train-type", default="full", choices=["full", "lora"])
     parser.add_argument("--epochs", type=int, default=1)
     parser.add_argument("--learning-rate", type=float, default=1e-5)
-    parser.add_argument("--tokens-per-gpu", type=int, default=16384, help="tokens each GPU packs in a step")
+    parser.add_argument("--tokens-per-step", type=int, default=131072, help="tokens a step packs")
     parser.add_argument("--name", default="chat_sft")
     parser.add_argument("--yes", action="store_true", help="start the job (it is charged per trained token)")
     args = parser.parse_args()
-    client = NexTron()
+    client = NexCloud()
     train = uploaded(client, "no_robots_train.jsonl", "no_robots train")
     validation = uploaded(client, "no_robots_val.jsonl", "no_robots val")
-    layouts = next(m for m in client.models() if m.id == args.model).layouts
-    if args.layout not in layouts:   # the batch is sized for the layout's GPUs, so it is named, not "auto"
-        raise SystemExit(f"{args.model} trains on {', '.join(layouts)}: pass one with --layout")
-    gpus = layouts[args.layout].gpus
-    batch = batch_for(train, args.model, gpus, args.tokens_per_gpu)
-    job = dict(model=args.model, dataset_id=train.id, layout=args.layout,
+    batch = batch_for(train, args.model, args.tokens_per_step)
+    job = dict(model=args.model, dataset_id=train.id,
                params={"train_type": args.train_type, "num_train_epochs": args.epochs, "batch_size": batch,
                        "learning_rate": args.learning_rate, "val_dataset_id": validation.id})
     estimate = client.jobs.estimate(**job)

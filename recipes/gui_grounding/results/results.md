@@ -1,6 +1,6 @@
 # Results: GUI grounding on NexCloud
 
-All runs use the model `qwen4-35b-a3b` on one node of 8 H100s (`1x8-h100`). Accuracies and confidence intervals
+All runs use the model `qwen4-35b-a3b`. Accuracies and confidence intervals
 come from `evaluate.py score` and `evaluate.py compare` (screenshot bootstrap, 10,000 resamples, seed 0). Costs are billed
 amounts; estimates are marked.
 

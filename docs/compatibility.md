@@ -20,13 +20,13 @@ Tested with `tinker` 0.39.0 and `tinker-cookbook` 0.6.1; the API rows added on 2
 | `forward` (no update) and `compute_logprobs`: the current weights' logprobs, scored by the sampler | yes |
 | `get_server_capabilities`, `get_info`, tokenizer lookup | yes. On `qwen4-35b-a3b`, `get_tokenizer()` cannot load the model's tokenizer: `pip install tiktoken xgrammar`, then `AutoTokenizer.from_pretrained("Qwen/Qwen4-35B-A3B", trust_remote_code=True)` |
 | `loss_fn` `stable_reinforce` | not yet (its definition is not public). Pass `loss_fn=importance_sampling`. |
-| `save_state(name)` during a run, with `ttl_seconds` and `overwrite` | yes. The weights are written between two steps (seconds in a LoRA run, 30-80 seconds for all weights) and kept 30 days at most; `nextron-cloud rl saves` lists them |
-| `create_training_client_from_state(path)` | yes, in a run started from that save (`nextron-cloud rl start --from-job <run>/<name>`): a run loads weights when it starts. A LoRA run started from a save of the same adapters trains them on |
+| `save_state(name)` during a run, with `ttl_seconds` and `overwrite` | yes. The weights are written between two steps (seconds in a LoRA run, 30-80 seconds for all weights) and kept 30 days at most; `nexcloud rl saves` lists them |
+| `create_training_client_from_state(path)` | yes, in a run started from that save (`nexcloud rl start --from-job <run>/<name>`): a run loads weights when it starts. A LoRA run started from a save of the same adapters trains them on |
 | `create_training_client_from_state_with_optimizer(path)` | yes, in a LoRA run started from a save of the same adapters with `--with-optimizer` |
 | A sampling client on a saved path | until the run trains its next step; after that it is refused. A run samples its current weights only |
 | The rest client: `list_training_runs`, `get_training_run`, `list_checkpoints`, `list_user_checkpoints`, `get_weights_info_by_tinker_path`, `delete_checkpoint`, `set_checkpoint_ttl...` | yes, also after the run has ended. A ttl longer than a save can be kept (30 days) is cut to that |
-| Downloading through the SDK (`save_weights_external`, `get_external_weights_urls`), publishing and copying checkpoints | not yet: download with `nextron-cloud rl download-save` |
-| LoRA | yes, when the run is started with a rank (`nextron-cloud rl start --lora-rank 32`); the training client's `rank` must be the run's. A run started without one trains all weights and ignores `lora_config` |
+| Downloading through the SDK (`save_weights_external`, `get_external_weights_urls`), publishing and copying checkpoints | not yet: download with `nexcloud rl download-save` |
+| LoRA | yes, when the run is started with a rank (`nexcloud rl start --lora-rank 32`); the training client's `rank` must be the run's. A run started without one trains all weights and ignores `lora_config` |
 | Images in prompts | not through Tinker's API; this SDK's `rl.connect` takes them ([`recipes/rl_images.py`](../recipes/rl_images.py)), except in a run whose sequences are split over GPUs ([serverless-rl.md](serverless-rl.md#long-context)) |
 | More than one training client, or a second model, in one RL run | no |
 

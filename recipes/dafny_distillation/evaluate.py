@@ -792,7 +792,7 @@ def stop_run(client, run_id, name) -> None:
                                            if r.name == name and r.state in ("queued", "starting", "ready")]
         except Exception as e:  # noqa: BLE001
             print(f"could not list inference runs ({e}); stop the run named {name!r} by hand: "
-                  "nextron-cloud inference list, then nextron-cloud inference stop <id>", flush=True)
+                  "nexcloud inference list, then nexcloud inference stop <id>", flush=True)
             return
         for rid in ids:
             for attempt in range(3):
@@ -802,7 +802,7 @@ def stop_run(client, run_id, name) -> None:
                     break
                 except Exception as e:  # noqa: BLE001
                     if attempt == 2:
-                        print(f"!!! STOP IT BY HAND: nextron-cloud inference stop {rid}   ({e})", flush=True)
+                        print(f"!!! STOP IT BY HAND: nexcloud inference stop {rid}   ({e})", flush=True)
                     time.sleep(5)
     finally:
         for s, h in old.items():
@@ -825,7 +825,7 @@ def run_billing(client, run_id, save_to: Path | None = None) -> dict | None:
         return bill
     except Exception as e:  # noqa: BLE001  (bookkeeping only)
         print(f"note: could not read the bill of {run_id} ({type(e).__name__}); "
-              f"see nextron-cloud jobs billing {run_id}", flush=True)
+              f"see nexcloud jobs billing {run_id}", flush=True)
         return None
 
 
@@ -911,8 +911,8 @@ def main() -> None:
     c.add_argument("b")
     a = ap.parse_args()
     if a.cmd == "run":
-        from nextron_cloud import NexTron
-        evaluate(NexTron(), a.job, Path(a.eval_file or SETS[a.set]), Path(a.out), yes=a.yes, max_hours=a.max_hours,
+        from nexcloud import NexCloud
+        evaluate(NexCloud(), a.job, Path(a.eval_file or SETS[a.set]), Path(a.out), yes=a.yes, max_hours=a.max_hours,
                  model=a.model)
     elif a.cmd == "build-image":
         build_image(Path(a.cache))

@@ -532,9 +532,9 @@ def main() -> None:
     print("train.jsonl " + ("matches" if stats["train_matches_reported_runs"] else "DIFFERS FROM")
           + " the file behind the reported results (sha256)")
     try:
-        from nextron_cloud.data import check_file
+        from nexcloud.data import check_file
     except ImportError:
-        print("nextron-cloud not installed: skipping NexCloud's local format check")
+        print("nexcloud not installed: skipping NexCloud's local format check")
         return
     r = check_file(out / "train.jsonl")
     print(f"NexCloud format check: ok={r.ok} samples={r.samples} images={r.images}"

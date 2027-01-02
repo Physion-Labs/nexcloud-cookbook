@@ -5,12 +5,12 @@ The model has 10 guesses at a hidden integer between 0 and 1024. Your code answe
 otherwise. Ten guesses are just enough for a binary search, so the model has to search well.
 
 ```bash
-pip install nextron-cloud
-export NEXTRON_API_KEY=nk_live_...
-nextron-cloud rl start --model qwen3.8-27b --max-hours 1 --yes
-nextron-cloud rl wait rl_...
+pip install nexcloud
+export NEXCLOUD_API_KEY=nk_live_...
+nexcloud rl start --model qwen3.8-27b --max-hours 1 --yes
+nexcloud rl wait rl_...
 python recipes/guess_number/train.py rl_... --eval-every 5     # 5 steps; the same 128 games before and after
-nextron-cloud rl stop rl_... --wait
+nexcloud rl stop rl_... --wait
 ```
 
 ## How it maps to the API
@@ -28,7 +28,7 @@ nextron-cloud rl stop rl_... --wait
 Figure 1. **Mean reward of the training games at each RL step.** A game scores 1 when the number is found,
 0 when it is not, and -1 for a malformed reply.
 
-Qwen3.8-27B, one node of 8 H100, learning rate 2e-6:
+Qwen3.8-27B, learning rate 2e-6:
 
 | | |
 |---|---|

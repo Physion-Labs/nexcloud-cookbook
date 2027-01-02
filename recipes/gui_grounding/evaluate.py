@@ -404,7 +404,7 @@ def stop_run(client, run_id: str | None, name: str) -> None:
                     break
                 except Exception as e:  # noqa: BLE001
                     if attempt == 2:
-                        print(f"!!! STOP IT BY HAND: nextron-cloud inference stop {rid}   ({e})", flush=True)
+                        print(f"!!! STOP IT BY HAND: nexcloud inference stop {rid}   ({e})", flush=True)
                     time.sleep(5)
     finally:
         for s, h in old.items():
@@ -446,8 +446,8 @@ def evaluate(client, job_id: str | None, eval_file: Path, out: Path, *, yes: boo
         run_id = (client.inference.start(job_id=job_id, **kw) if job_id else client.inference.start(model=MODEL, **kw)).id
         print(f"started {run_id}; loading the model", flush=True)
         client.inference.wait(run_id)
-        llm = OpenAI(base_url=client.inference.openai_base_url(run_id), api_key=os.environ["NEXTRON_API_KEY"],
-                     max_retries=0)
+        key = os.environ.get("NEXCLOUD_API_KEY") or os.environ["NEXTRON_API_KEY"]   # the SDK's order
+        llm = OpenAI(base_url=client.inference.openai_base_url(run_id), api_key=key, max_retries=0)
         answer_all(llm, todo, eval_file.parent, out, sha, time.time() + max_hours * 3600 - 900, concurrency)
     except BaseException:
         print("interrupted or failed; replies so far are saved. Run the same command again to resume.", flush=True)
@@ -484,8 +484,8 @@ def main() -> None:
     a = ap.parse_args()
     ex = Path(a.exclude) if getattr(a, "exclude", None) else None
     if a.cmd == "run":
-        from nextron_cloud import NexTron
-        evaluate(NexTron(), a.job, Path(a.eval_file), Path(a.out), yes=a.yes, max_hours=a.max_hours,
+        from nexcloud import NexCloud
+        evaluate(NexCloud(), a.job, Path(a.eval_file), Path(a.out), yes=a.yes, max_hours=a.max_hours,
                  concurrency=a.concurrency, limit=a.limit)
         if a.yes and not a.limit:
             print(json.dumps(score(Path(a.out), Path(a.eval_file)), indent=1))

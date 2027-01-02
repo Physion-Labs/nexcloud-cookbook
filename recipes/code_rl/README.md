@@ -9,15 +9,15 @@ The problems, tests and grader are tinker-cookbook's (DeepCoder: 24,287 training
 LiveCodeBench; 687 test problems from Codeforces and LiveCodeBench), the loop is NexCloud's own calls.
 
 ```bash
-pip install nextron-cloud "nexcloud-cookbook @ git+https://github.com/Physion-Labs/nexcloud-cookbook"
+pip install nexcloud "nexcloud-cookbook @ git+https://github.com/Physion-Labs/nexcloud-cookbook"
 docker run -d -p 127.0.0.1:8080:8080 \
   -v "$(python -c 'import tinker_cookbook, os; print(os.path.dirname(tinker_cookbook.__file__))')/recipes/code_rl/sandbox_config/local.yaml:/root/sandbox/sandbox/configs/local.yaml" \
   volcengine/sandbox-fusion:server-20250609
-export NEXTRON_API_KEY=nk_live_... SANDBOX_URL=http://127.0.0.1:8080/run_code SANDBOX_MAX_CONCURRENCY=16
-nextron-cloud rl start --model qwen3.8-27b --max-hours 2 --yes
-nextron-cloud rl wait rl_...
+export NEXCLOUD_API_KEY=nk_live_... SANDBOX_URL=http://127.0.0.1:8080/run_code SANDBOX_MAX_CONCURRENCY=16
+nexcloud rl start --model qwen3.8-27b --max-hours 2 --yes
+nexcloud rl wait rl_...
 python recipes/code_rl/train.py rl_... --eval-every 6     # 6 steps; the 687 test problems before and after
-nextron-cloud rl stop rl_... --wait
+nexcloud rl stop rl_... --wait
 ```
 
 ## The sandbox
@@ -49,7 +49,7 @@ a one-line program and stops if the sandbox does not run it, so a missing sandbo
 Figure 1. **All tests pass on 44.3% of the 687 test problems before training and on 54.1% after 6 RL steps.**
 Qwen3.8-27B, one episode per problem.
 
-Qwen3.8-27B, one node of 8 H100, learning rate 2e-6, the sandbox on a laptop (16 programs at a time):
+Qwen3.8-27B, learning rate 2e-6, the sandbox on a laptop (16 programs at a time):
 
 | | |
 |---|---|

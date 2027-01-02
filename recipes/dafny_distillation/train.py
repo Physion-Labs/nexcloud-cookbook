@@ -97,14 +97,14 @@ def job_summary(client, job_id: str) -> None:
                           "first_val_loss": ev[0].val_loss if ev else None, "first_val_step": ev[0].step if ev else None,
                           "last_val_loss": ev[-1].val_loss if ev else None, "last_val_step": ev[-1].step if ev else None}
     except Exception as e:  # noqa: BLE001
-        print(f"note: could not read the job's metrics ({type(e).__name__}); see nextron-cloud jobs metrics {job_id}")
+        print(f"note: could not read the job's metrics ({type(e).__name__}); see nexcloud jobs metrics {job_id}")
     try:
         b = client.jobs.billing(job_id)
         out["billing"] = {"billing": b.billing, "tokens_charged": b.tokens_charged, "price_per_mtok": b.price_per_mtok,
                           "charged_credits": b.charged_credits,
                           "charged_usd": None if b.charged_credits is None else b.charged_credits / 100}
     except Exception as e:  # noqa: BLE001
-        print(f"note: could not read the job's bill ({type(e).__name__}); see nextron-cloud jobs billing {job_id}")
+        print(f"note: could not read the job's bill ({type(e).__name__}); see nexcloud jobs billing {job_id}")
     print(json.dumps(out, indent=1))
     try:
         p = Path(DATA) / "jobs" / f"{job_id}.json"
@@ -116,8 +116,8 @@ def job_summary(client, job_id: str) -> None:
 
 def print_report(client) -> None:
     """Free: one row per job tagged dafny_distillation (the SDK's experiments.report, same as
-    `nextron-cloud report --tag dafny_distillation --table`)."""
-    from nextron_cloud.experiments import report
+    `nexcloud report --tag dafny_distillation --table`)."""
+    from nexcloud.experiments import report
     cols = ["id", "name", "state", "steps", "loss", "best_val_loss", "best_val_step", "tokens_trained",
             "charged_credits", "training_minutes", "checkpoint_ready"]
     print("\t".join(cols))
@@ -137,8 +137,8 @@ def main() -> None:
     ap.add_argument("--print-params", action="store_true", help="offline: print the job settings and exit")
     a = ap.parse_args()
     if a.stage == "report":
-        from nextron_cloud import NexTron
-        print_report(NexTron())
+        from nexcloud import NexCloud
+        print_report(NexCloud())
         return
     if a.stage == "matched" and not a.targets:
         sys.exit("matched needs --targets gold|teacher")
@@ -152,8 +152,8 @@ def main() -> None:
                           "params": params}, indent=1))
         return
 
-    from nextron_cloud import NexTron
-    client = NexTron()
+    from nexcloud import NexCloud
+    client = NexCloud()
     job_id = a.job
     if not job_id:
         print("uploading / reusing the training and validation files: free, nothing is charged "

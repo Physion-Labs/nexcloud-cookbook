@@ -1,10 +1,10 @@
 # Results: Perception Test video QA on NexCloud
 
-All runs use the model `qwen3.8-27b` on one node of 8 H100s (`1x8-h100`). Scores and confidence intervals come from
+All runs use the model `qwen3.8-27b`. Scores and confidence intervals come from
 `evaluate.py score` and `evaluate.py compare` (paired percentile bootstrap over clips, 10,000 resamples, seed 15). Costs
 are billed amounts.
 
-Tested with `nextron-cloud` 0.1.0rc57.
+Tested with `nexcloud` 0.1.0rc57.
 
 ## Data
 

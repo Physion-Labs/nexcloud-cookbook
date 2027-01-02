@@ -1,14 +1,14 @@
 """Serverless RL with images in the prompts: name the colour that fills a picture, 0/1 reward, three steps.
 
-    export NEXTRON_API_KEY=nk_live_...
-    nextron-cloud rl start --model qwen3.8-27b --max-hours 1 --images --yes   # prints the run's id
-    nextron-cloud rl wait rl_...
+    export NEXCLOUD_API_KEY=nk_live_...
+    nexcloud rl start --model qwen3.8-27b --max-hours 1 --images --yes   # prints the run's id
+    nexcloud rl wait rl_...
     python recipes/rl_images.py rl_...                                         # about 5 minutes; stops the run
-    nextron-cloud rl stop rl_... --wait                                        # always, in case the loop stopped early
+    nexcloud rl stop rl_... --wait                                        # always, in case the loop stopped early
 
 The pictures are made here (plain PNGs, one colour each). `add_images` sends them to the run once, before the loop; a
 prompt then names a picture by its path. Videos work the same way on the models whose `input` lists `video`
-(`{"type": "video", "video": "clip.mp4"}`). Images and videos are opened per organisation: `nextron-cloud models`
+(`{"type": "video", "video": "clip.mp4"}`). Images and videos are opened per organisation: `nexcloud models`
 lists them in a model's `input` when they are open to yours.
 """
 import random
@@ -19,7 +19,7 @@ import tempfile
 import zlib
 from pathlib import Path
 
-from nextron_cloud import NexTron
+from nexcloud import NexCloud
 
 COLOURS = {"red": (220, 30, 30), "green": (30, 170, 60), "blue": (30, 60, 220), "yellow": (240, 220, 30),
            "purple": (130, 40, 160), "orange": (245, 140, 20), "black": (10, 10, 10), "white": (250, 250, 250)}
@@ -46,7 +46,7 @@ def main():
     for colour, rgb in COLOURS.items():
         pictures[colour] = folder / f"{colour}.png"
         pictures[colour].write_bytes(png(rgb))
-    with NexTron().rl.connect(sys.argv[1]) as live:
+    with NexCloud().rl.connect(sys.argv[1]) as live:
         live.add_images([str(path) for path in pictures.values()])   # once: uploaded, checked and cleaned
         for step in range(3):
             colours = random.choices(list(COLOURS), k=64)

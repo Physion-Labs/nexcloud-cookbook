@@ -3,11 +3,11 @@
 6,000 pictures of analog clocks with different faces, colours, numerals, hands and a small tilt. Most samples ask
 for the time as `H:MM`; one in five shows two clocks in one message and asks which is later. A base model reads the
 hour and roughly the minute, but rarely the exact minute; 3 epochs of SFT teach it. Runs on any model whose `input`
-lists `image` in `nextron-cloud models`.
+lists `image` in `nexcloud models`.
 
 ```bash
-pip install nextron-cloud pillow
-export NEXTRON_API_KEY=nk_live_...
+pip install nexcloud pillow
+export NEXCLOUD_API_KEY=nk_live_...
 python recipes/image_sft/data.py                                  # clocks/: train.jsonl (6,000), test.jsonl (300), PNGs
 python recipes/image_sft/train.py                                 # uploads train.jsonl with its images; prints steps and price
 python recipes/image_sft/train.py --yes                           # qwen3.5-4b, full, 3 epochs; prints the loss of each step
@@ -15,9 +15,9 @@ python recipes/image_sft/train.py --model qwen3.5-9b --lora --yes
 python recipes/image_sft/evaluate.py job_...                      # serves the job's model, scores test.jsonl, stops the run
 ```
 
-`nextron-cloud models` lists `image` in the `input` of the models that take images. The format and limits are in the
+`nexcloud models` lists `image` in the `input` of the models that take images. The format and limits are in the
 SDK guide's
-[media.md](https://github.com/Physion-Labs/nextron-python/blob/main/skills/nextron-cloud/references/media.md).
+[media.md](https://github.com/Physion-Labs/nexcloud-python/blob/main/skills/nextron-cloud/references/media.md).
 
 ## What the scripts do
 
@@ -26,8 +26,8 @@ SDK guide's
   The two-clock samples hold two image parts before the question.
 - `datasets.upload` packs the JSONL and its 7,155 PNGs (82 MB) into one upload; the server checks every image.
   The dataset is about 1.5M tokens on the Qwen models (an image of 512 x 512 is 258 tokens).
-- `train.py` sets `batch_size` 264: at the default step (each GPU packs 64K tokens) these short samples make 3 steps
-  an epoch; 264 is the smallest batch the service takes for them on 8 GPUs, 23 steps an epoch.
+- `train.py` sets `batch_size` 264: at the default step these short samples make 3 steps an epoch;
+  264 is the smallest batch the service takes for them, 23 steps an epoch.
 - `evaluate.py` checks the 362 test images as one dataset (`datasets.upload_images`) before it starts an inference
   run with `images=True`, gives them to the run, sends the 300 held-out prompts in one `sample` call
   (temperature 0, 16 tokens; `--base` gives a base model 512 to reason and scores its last answer), and stops the run.
@@ -40,7 +40,7 @@ SDK guide's
 Figure 1. **Clocks read to the exact minute on the 238 held-out clocks, before and after 3 epochs of SFT.**
 Full fine-tuning and LoRA for each model.
 
-Measured 2026-11-23 on NexCloud, one node of 8 H100, 3 epochs, batch 264 (69 steps), full at lr 2e-5, LoRA (rank 32)
+Measured 2026-11-23 on NexCloud, 3 epochs, batch 264 (69 steps), full at lr 2e-5, LoRA (rank 32)
 at lr 2e-4. Held-out: 238 clocks to read, 62 pairs to compare. "Base" is the model before training, given 512 tokens
 to reason (`qwen3.5-4b`: 16, it answers at once).
 

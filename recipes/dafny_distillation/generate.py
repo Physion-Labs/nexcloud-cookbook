@@ -103,7 +103,7 @@ def _call(live, prompts, kw, attempts=3):
 def _save_run(path: Path, runs: dict, client, run_id: str, bill: bool = False) -> None:
     try:
         r = client.inference.get(run_id)
-        runs[run_id].update(billable_seconds=r.billable_seconds, gpus=r.gpus, state=r.state,
+        runs[run_id].update(billable_seconds=r.billable_seconds, state=r.state,
                             usage=getattr(r, "usage", None))
     except Exception as e:  # noqa: BLE001  (bookkeeping only; never stop the run for it)
         print(f"  note: could not read the run's billed time ({type(e).__name__})", flush=True)
@@ -323,8 +323,8 @@ def main() -> None:
     a = ap.parse_args()
     data = Path(a.data)
     if a.cmd == "sample":
-        from nextron_cloud import NexTron
-        sample(NexTron(), a.job, data, yes=a.yes, max_hours=a.max_hours)
+        from nexcloud import NexCloud
+        sample(NexCloud(), a.job, data, yes=a.yes, max_hours=a.max_hours)
     elif a.cmd == "score":
         score(data, a.workers, a.fresh)
     else:

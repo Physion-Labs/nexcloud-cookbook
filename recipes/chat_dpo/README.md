@@ -5,8 +5,8 @@ rated better (chosen) and one rated worse (rejected). DPO trains the model to ma
 the rejected one, measured against the model it started from. Every weight is trained.
 
 ```bash
-pip install nextron-cloud datasets
-export NEXTRON_API_KEY=nk_live_...
+pip install nexcloud datasets
+export NEXCLOUD_API_KEY=nk_live_...
 python recipes/chat_dpo/data.py                       # ultrafeedback_pairs.jsonl: 4,000 pairs
 python recipes/chat_dpo/train.py                      # uploads it, prints the steps and the price; starts nothing
 python recipes/chat_dpo/train.py --yes                # train; prints the loss of every step
@@ -14,12 +14,12 @@ python recipes/chat_dpo/train.py --model qwen3.8-27b --yes
 ```
 
 Your own pairs work the same way: any JSONL of `{"chosen": [user, assistant], "rejected": [user, assistant]}`, or the
-other forms in `nextron-cloud guide dpo`.
+other forms in `nexcloud guide dpo`.
 
 ## Settings
 
 - `--beta 0.1`: how far the model may move from where it started; lower lets it move further.
-- `--learning-rate`: the model's default when not given (Gemma-4-26B 2e-6, Qwen3.8-27B 5e-7; `nextron-cloud models`).
+- `--learning-rate`: the model's default when not given (Gemma-4-26B 2e-6, Qwen3.8-27B 5e-7; `nexcloud models`).
 - `--epochs 1`. A step packs whole pairs into each GPU's row, so the step count comes from the data (14 here).
 
 ## Results

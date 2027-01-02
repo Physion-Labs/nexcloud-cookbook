@@ -6,8 +6,8 @@ reward (1 when the last `\boxed{}` equals the answer, compared as numbers), and 
 prompts with answers and get a checkpoint. No code runs on your side during training.
 
 ```bash
-pip install nextron-cloud datasets
-export NEXTRON_API_KEY=nk_live_...
+pip install nexcloud datasets
+export NEXCLOUD_API_KEY=nk_live_...
 python recipes/math_rft/data.py                  # math_numeric.jsonl: 4,846 MATH problems with a numeric answer
 python recipes/math_rft/train.py                 # uploads it, prints the most it can cost; starts nothing
 python recipes/math_rft/train.py --yes           # train; prints each round
@@ -28,7 +28,7 @@ python recipes/math_rft/train.py --yes           # train; prints each round
 Figure 1. **Training reward and reply length at each RFT round.** Rewards are on each round's own training
 prompts, not on a held-out test.
 
-Qwen3.8-27B, one node of 8 H100:
+Qwen3.8-27B:
 
 | round | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
