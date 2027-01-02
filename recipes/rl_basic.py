@@ -1,10 +1,10 @@
 """The smallest Serverless RL loop: sample a batch, score it in your own code, train one step, repeat.
 
-    export NEXTRON_API_KEY=nk_live_...
-    nextron-cloud rl start --model qwen3.8-27b --max-hours 1 --yes     # prints the run's id
-    nextron-cloud rl wait rl_...
+    export NEXCLOUD_API_KEY=nk_live_...
+    nexcloud rl start --model qwen3.8-27b --max-hours 1 --yes     # prints the run's id
+    nexcloud rl wait rl_...
     python recipes/rl_basic.py rl_...                                  # 5 steps, about 4 minutes; stops the run
-    nextron-cloud rl stop rl_... --wait                                # always, in case the loop stopped early
+    nexcloud rl stop rl_... --wait                                # always, in case the loop stopped early
 
 The task is arithmetic with a 0/1 reward. Everything in this file runs on your machine; the RL run samples and trains.
 """
@@ -12,7 +12,7 @@ import random
 import re
 import sys
 
-from nextron_cloud import NexTron
+from nexcloud import NexCloud
 
 PROMPT = "What is {a} * {b} + {c}? Think briefly, then give the result as \\boxed{{number}}."
 
@@ -23,7 +23,7 @@ def reward(reply, answer):
 
 
 def main():
-    with NexTron().rl.connect(sys.argv[1]) as live:
+    with NexCloud().rl.connect(sys.argv[1]) as live:
         for step in range(5):
             problems = [(random.randint(11, 99), random.randint(11, 99), random.randint(1, 999)) for _ in range(64)]
             # One request for the whole batch: 64 prompts, 8 replies each. The run keeps the sampled tokens.

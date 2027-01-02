@@ -10,7 +10,7 @@ clips of its validation split.
 **Fine-tuning raises test accuracy from 65.3% (untrained model) to 83.2% with LoRA and 85.2% with full fine-tuning:
 +17.9 points (95% CI 16.1 to 19.7) and +19.9 points (18.0 to 21.7).** Counting the untrained model's unreadable
 replies (7.65%) as chance guesses instead of wrong, the gains are +15.3 points (95% CI 13.6 to 17.1) and +17.3 (15.6 to
-19.1). Both runs train 3 epochs on one node of 8 H100s, with the same data and settings except the method and learning
+19.1). Both runs train 3 epochs, with the same data and settings except the method and learning
 rate. NexCloud bills both methods at the same per-token
 price: **$80.24** per run (80.2 million billed tokens). From submission to a servable model, full fine-tuning took
 **1 h 45 min** and LoRA **1 h 12 min**.
@@ -50,12 +50,12 @@ once, so the intervals cover test sampling only. Settings, the frame-count resul
 ## Quick start
 
 **Requirements.** Python 3.12, a NexCloud API key, and image input enabled for your organisation
-(`nextron-cloud models` lists `image` under `input` for `qwen3.8-27b`). Every command below runs from the root of this
+(`nexcloud models` lists `image` under `input` for `qwen3.8-27b`). Every command below runs from the root of this
 repository; data and replies are written under `recipes/multimodal_videoqa/`.
 
 ```bash
-pip install "nextron-cloud>=0.1.0rc57" "numpy==2.3.4" "av==19.0.2" "pillow==13.0.0"
-export NEXTRON_API_KEY=nk_live_...
+pip install "nexcloud>=0.4.0" "numpy==2.3.4" "av==19.0.2" "pillow==13.0.0"
+export NEXCLOUD_API_KEY=nk_live_...
 
 # 1. Data (free): downloads the annotations and reads only the 3,255 needed clips out of DeepMind's zips (about
 #    45 GB transferred), then writes 16 frames per clip and the JSONL files. Peak disk about 4 GB.
@@ -118,7 +118,7 @@ trains one job per learning rate; without `--yes` it prints each job's estimate 
 sweep `learning_rate=2e-4,4e-4,8e-4`.
 
 ```bash
-nextron-cloud sweep --name videoqa-lr-full --model qwen3.8-27b --dataset ds_... --layout 1x8-h100 \
+nexcloud sweep --name videoqa-lr-full --model qwen3.8-27b --dataset ds_... \
     --param train_type=full --param num_train_epochs=3 --param batch_size=64 --param seed=42 \
     --param max_seq_len=32768 --param max_grad_norm=0 \
     --grid learning_rate=5e-6,1e-5,2e-5           # add --yes to start the jobs

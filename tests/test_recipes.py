@@ -12,7 +12,7 @@ STEP = NS(reward_mean=1.0, zero_variance_fraction=1.0, truncated_fraction=0.0, g
 
 
 def run(recipe, client, argv, monkeypatch):
-    monkeypatch.setitem(sys.modules, "nextron_cloud", NS(NexTron=lambda: client, Episode=NS))
+    monkeypatch.setitem(sys.modules, "nexcloud", NS(NexCloud=lambda: client, Episode=NS))
     monkeypatch.setattr(sys, "argv", [recipe, *argv])
     runpy.run_path(str(RECIPES / recipe), run_name="__main__")
 
@@ -35,7 +35,6 @@ def test_a_failed_job_ends_with_its_error(tmp_path, monkeypatch):
     client = MagicMock()
     client.datasets.list.return_value = []
     client.datasets.wait.return_value = NS(id="ds_1", samples=100, tokens={"qwen3.8-27b": {"total": 100_000}})
-    client.models.return_value = [NS(id="qwen3.8-27b", layouts={"1x8-h100": NS(gpus=8)})]
     client.jobs.estimate.return_value = NS(steps=5, credits=1, warnings=[])
     client.jobs.create.return_value = NS(id="job_1")
     client.jobs.wait.return_value = NS(state="failed", error="GPU initialization failed")
@@ -74,7 +73,6 @@ def test_a_one_step_job_still_reports_its_charge(tmp_path, monkeypatch, capsys):
     client = MagicMock()
     client.datasets.list.return_value = []
     client.datasets.wait.return_value = NS(id="ds_1", samples=100, tokens={"qwen3.8-27b": {"total": 100_000}})
-    client.models.return_value = [NS(id="qwen3.8-27b", layouts={"1x8-h100": NS(gpus=8)})]
     client.jobs.estimate.return_value = NS(steps=1, credits=1, warnings=[])
     client.jobs.create.return_value = NS(id="job_1")
     client.jobs.wait.return_value = NS(state="succeeded", error=None)
@@ -98,7 +96,6 @@ def test_chat_sft_prints_each_validation_loss_while_the_job_trains(steps, line, 
     client = MagicMock()
     client.datasets.list.return_value = []
     client.datasets.wait.return_value = NS(id="ds_1", samples=100, tokens={"qwen3.8-27b": {"total": 100_000}})
-    client.models.return_value = [NS(id="qwen3.8-27b", layouts={"1x8-h100": NS(gpus=8)})]
     client.jobs.estimate.return_value = NS(steps=steps, credits=1, warnings=[])
     client.jobs.create.return_value = NS(id="job_1")
     client.jobs.events.return_value = [NS(type="training.step", data={"step": 6, "total_steps": 21, "loss": 1.9}),
@@ -109,17 +106,6 @@ def test_chat_sft_prints_each_validation_loss_while_the_job_trains(steps, line, 
     run("chat_sft/train.py", client, ["--yes"], monkeypatch)
     client.jobs.events.assert_called_once_with("job_1", follow=True)
     assert line in printed_while_training[0]
-
-
-def test_chat_sft_names_the_models_layouts_when_it_has_not_the_one_asked(tmp_path, monkeypatch):
-    for name in ("no_robots_train.jsonl", "no_robots_val.jsonl"):
-        (tmp_path / name).write_text("{}\n")
-    monkeypatch.chdir(tmp_path)
-    client = MagicMock()
-    client.datasets.list.return_value = []
-    client.models.return_value = [NS(id="qwen3.8-27b", layouts={"2x8-h100": NS(gpus=16), "4x8-h100": NS(gpus=32)})]
-    with pytest.raises(SystemExit, match="trains on 2x8-h100, 4x8-h100"):
-        run("chat_sft/train.py", client, ["--layout", "auto"], monkeypatch)
 
 
 def test_math_rft_prints_a_first_round_that_has_no_round_time(tmp_path, monkeypatch, capsys):
@@ -213,7 +199,7 @@ def test_tinker_loop_refuses_an_rl_run_of_another_model(monkeypatch):
 
 def code_rl(monkeypatch, check):
     """recipes/code_rl with a stand-in for the sandbox: `check(tests, code)` is its grader."""
-    monkeypatch.setitem(sys.modules, "nextron_cloud", NS(NexTron=None, Episode=None))
+    monkeypatch.setitem(sys.modules, "nexcloud", NS(NexCloud=None, Episode=None))
     recipe = runpy.run_path(str(RECIPES / "code_rl/train.py"))
     monkeypatch.setitem(recipe["run_tests"].__globals__, "sandbox_check_correctness", check)
     return recipe
@@ -246,11 +232,10 @@ def test_video_sft_sizes_the_batch_from_the_tokens_at_its_video_settings(tmp_pat
     client = MagicMock()
     client.datasets.list.return_value = []
     client.datasets.wait.return_value = NS(id="ds_1", samples=800)
-    client.models.return_value = [NS(id="qwen3.8-27b", layouts={"1x8-h100": NS(gpus=8)})]
     client.jobs.estimate.return_value = NS(tokens=3 * 1_760_000, steps=45, credits=500, warnings=[], video={"fps": 8})
     run("video_sft/train.py", client, ["--data", str(tmp_path / "train.jsonl"), "--video-fps", "8"], monkeypatch)
     params = client.jobs.estimate.call_args.kwargs["params"]
-    assert (params["video_fps"], params["batch_size"]) == (8, 56)   # 2,200 tokens a sample: 16K a GPU is 59.6 samples
+    assert (params["video_fps"], params["batch_size"]) == (8, 56)   # 2,200 tokens a sample: 128K a step is 59.6 samples
 
 
 def test_image_sft_lora_trains_at_the_lora_rate_and_the_smallest_batch(tmp_path, monkeypatch):

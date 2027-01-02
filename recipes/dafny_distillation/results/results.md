@@ -7,7 +7,7 @@ over tasks (10,000 resamples, seed 0); p-values are exact McNemar tests on the t
 tokens, steps and training times are from NexCloud's job and inference run records; costs are billed tokens at the
 list price of full fine-tuning (Qwen3.8-27B $1.00, Qwen3.5-4B $0.20 per million tokens).
 
-Tested with `nextron-cloud` 0.3.1.
+Tested with `nextron-cloud` 0.3.1, the SDK published as `nexcloud` since 0.4.0.
 
 ## Data
 

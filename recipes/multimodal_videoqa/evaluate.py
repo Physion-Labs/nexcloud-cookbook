@@ -203,7 +203,7 @@ def stop_run(client, run_id, name) -> None:
                     break
                 except Exception as e:  # noqa: BLE001
                     if attempt == 2:
-                        print(f"!!! STOP IT BY HAND: nextron-cloud inference stop {rid}   ({e})", flush=True)
+                        print(f"!!! STOP IT BY HAND: nexcloud inference stop {rid}   ({e})", flush=True)
                     time.sleep(5)
     finally:
         for s, h in old.items():
@@ -250,7 +250,8 @@ def evaluate(client, job_id, eval_file: Path, out: Path, *, yes=False, max_hours
         client.inference.wait(run_id, timeout=3600)
         url = client.inference.openai_base_url(run_id) + "/chat/completions"
         failures = 0
-        with httpx.Client(headers={"Authorization": f"Bearer {os.environ['NEXTRON_API_KEY']}"}) as http, \
+        key = os.environ.get("NEXCLOUD_API_KEY") or os.environ["NEXTRON_API_KEY"]   # the SDK's order
+        with httpx.Client(headers={"Authorization": f"Bearer {key}"}) as http, \
                 out.open("a", encoding="utf-8") as f:
             futures = {pool.submit(ask, http, url, r, eval_file.parent, stop): r for r in todo}
             for k, fut in enumerate(as_completed(futures), 1):
@@ -293,8 +294,8 @@ def main() -> None:
     a = ap.parse_args()
     rows = load_rows(a.eval_file)
     if a.cmd == "run":
-        from nextron_cloud import NexTron
-        evaluate(NexTron(), a.job, Path(a.eval_file), Path(a.out), yes=a.yes, max_hours=a.max_hours)
+        from nexcloud import NexCloud
+        evaluate(NexCloud(), a.job, Path(a.eval_file), Path(a.out), yes=a.yes, max_hours=a.max_hours)
         if a.yes:
             print(json.dumps(score(rows, load_replies(a.out, rows), None), indent=1))
     elif a.cmd == "score":

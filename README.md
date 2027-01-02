@@ -1,7 +1,7 @@
 # nexcloud-cookbook
 
 [![tests](https://github.com/Physion-Labs/nexcloud-cookbook/actions/workflows/ci.yml/badge.svg)](https://github.com/Physion-Labs/nexcloud-cookbook/actions/workflows/ci.yml)
-[![nextron-cloud on PyPI](https://img.shields.io/pypi/v/nextron-cloud?label=nextron-cloud)](https://pypi.org/project/nextron-cloud/)
+[![nexcloud on PyPI](https://img.shields.io/pypi/v/nexcloud?label=nexcloud)](https://pypi.org/project/nexcloud/)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 Tested recipes for [NexCloud](https://physionlabs.ai/nexcloud) ([docs](https://docs.physionlabs.ai/nexcloud/overview), [console](https://nexcloud.physionlabs.ai)). Each one is a real task with the settings we
@@ -11,7 +11,7 @@ measured, the command that runs it and the results it got on the live service.
 git clone https://github.com/Physion-Labs/nexcloud-cookbook && cd nexcloud-cookbook
 uv venv && uv pip install -e ".[math]"
 source .venv/bin/activate
-export NEXTRON_API_KEY="nk_live_..."       # create one in the console under API keys
+export NEXCLOUD_API_KEY="nk_live_..."       # create one in the console under API keys
 ```
 
 ## Recipes
@@ -55,51 +55,48 @@ Each recipe's settings and measured results are in its own README; an overview i
 | **Serverless RL** | prompts and rewards from your own loop | every sample and every optimizer step, on GPUs kept for you | per million tokens: prompts, samples, trained |
 
 After a job (Managed SFT, DPO or RFT), an **inference run** serves the trained model with an OpenAI-compatible API, so
-you can try it before downloading it, on the models that list `inference` in `nextron-cloud models`. The model of a
+you can try it before downloading it, on the models that list `inference` in `nexcloud models`. The model of a
 Serverless RL run is downloaded instead: an inference run takes a job's id, not a run's.
 
 ## Models
 
 What each model trains and serves, with the longest sample (prompt and reply, in tokens) each method takes. The list
-the service has now, with prices: `nextron-cloud models`, or the console's Models page.
+the service has now, with prices: `nexcloud models`, or the console's Models page.
 
-| Model | Size (active) | GPUs | SFT | LoRA | DPO | RFT | Serverless RL | Inference | Images, videos | Tool calls | Longer samples |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| `qwen3.8-27b` | 27B | 8 | 64K | 64K | 32K | 16K | 256K | 64K | both | yes | `qwen3.8-27b-256k`: SFT, 256K |
-| `gemma-4-26b-a4b` | 26B (4B) | 8 | 64K | 64K | 32K | 16K | 256K | 64K | both | | `gemma-4-26b-a4b-256k`: SFT, 256K |
-| `muse-glimmer-30b` | 30B | 8 | 128K | 64K | 32K | 16K | 128K | 128K | images | | |
-| `nemotron-3-super-120b` | 120B (12B) | 16 | 64K | 64K | 32K | | | | | | `nemotron-3-super-120b-256k`: SFT, 256K |
-| `mimo-311b` | 309B (15B) | 32 | 32K | 32K | 32K | | | | | | |
-| `glm-5.3-flash` | 321B (17B) | 32 | 32K | 32K | 32K | | | | | | |
-| `minimax-m3.1-flash` | 428B (26B) | 32 | 32K | 32K | 32K | | | | | | |
-| `deepseek-v4.1-flash` | 763B (16B) | 64 | 32K | 32K | 32K | | | | | yes | |
-| `kimi-k3.1-pro` | 2.8T (104B) | 224 | 256K | 32K | | | | | | | `kimi-k3.1-pro-1m`: SFT, 1M |
-| `olmo-3-7b` | 7.3B | 8 | 64K | | | | | 64K | | yes | |
-| `olmo-3-7b-instruct-sft`, `olmo-3-7b-instruct`, `olmo-3-7b-think` | 7.3B | 8 | 64K | | | | | 64K | | yes, not `olmo-3-7b-think` | |
-| `qwen3.5-4b` | 4B | 8 | 64K | 64K | | | | 64K | both | yes | |
-| `qwen3.5-9b`, `qwen3.5-9b-base` | 9B | 8 | 64K | 64K | | | | 64K | both | yes | |
-| `qwen3.6-35b-a3b`, `qwen3.5-35b-a3b-base` | 35B (3B) | 8 | 64K | 64K | | | | 64K | both | yes | |
-| `qwen4-35b-a3b` | 35B (3B) | 8 | 128K | 128K | 32K | 16K | 1M | 64K | both | yes | `qwen4-35b-a3b-1m`: SFT, 1M |
+| Model | Size (active) | SFT | LoRA | DPO | RFT | Serverless RL | Inference | Images, videos | Tool calls | Longer samples |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `qwen3.8-27b` | 27B | 64K | 64K | 32K | 16K | 256K | 64K | both | yes | `qwen3.8-27b-256k`: SFT, 256K |
+| `gemma-4-26b-a4b` | 26B (4B) | 64K | 64K | 32K | 16K | 256K | 64K | both | | `gemma-4-26b-a4b-256k`: SFT, 256K |
+| `muse-glimmer-30b` | 30B | 128K | 64K | 32K | 16K | 128K | 128K | images | | |
+| `nemotron-3-super-120b` | 120B (12B) | 64K | 64K | 32K | | | | | | `nemotron-3-super-120b-256k`: SFT, 256K |
+| `mimo-311b` | 309B (15B) | 32K | 32K | 32K | | | | | | |
+| `glm-5.3-flash` | 321B (17B) | 32K | 32K | 32K | | | | | | |
+| `minimax-m3.1-flash` | 428B (26B) | 32K | 32K | 32K | | | | | | |
+| `deepseek-v4.1-flash` | 763B (16B) | 32K | 32K | 32K | | | | | yes | |
+| `kimi-k3.1-pro` | 2.8T (104B) | 256K | 32K | | | | | | | `kimi-k3.1-pro-1m`: SFT, 1M |
+| `olmo-3-7b` | 7.3B | 64K | | | | | 64K | | yes | |
+| `olmo-3-7b-instruct-sft`, `olmo-3-7b-instruct`, `olmo-3-7b-think` | 7.3B | 64K | | | | | 64K | | yes, not `olmo-3-7b-think` | |
+| `qwen3.5-4b` | 4B | 64K | 64K | | | | 64K | both | yes | |
+| `qwen3.5-9b`, `qwen3.5-9b-base` | 9B | 64K | 64K | | | | 64K | both | yes | |
+| `qwen3.6-35b-a3b`, `qwen3.5-35b-a3b-base` | 35B (3B) | 64K | 64K | | | | 64K | both | yes | |
+| `qwen4-35b-a3b` | 35B (3B) | 128K | 128K | 32K | 16K | 1M | 64K | both | yes | `qwen4-35b-a3b-1m`: SFT, 1M |
 
-GPUs: the H100s of the smallest setup a full-parameter job of that model runs on (some models take larger setups too).
-LoRA runs on fewer for the larger models: 8 for `nemotron-3-super-120b`, 16 for `mimo-311b`,
-`glm-5.3-flash` and `minimax-m3.1-flash`, 32 for `deepseek-v4.1-flash`, 64 for `kimi-k3.1-pro`. A LoRA checkpoint is the
-adapters alone by default on `qwen3.5-4b`, `qwen3.8-27b`, `qwen3.6-35b-a3b`, `gemma-4-26b-a4b`, `muse-glimmer-30b`
+A LoRA checkpoint is the adapters alone by default on `qwen3.5-4b`, `qwen3.8-27b`, `qwen3.6-35b-a3b`, `gemma-4-26b-a4b`, `muse-glimmer-30b`
 and `kimi-k3.1-pro` (`lora_save: "merged"` for the full model); inference
 and `from_job` take either. SFT and DPO train all weights; LoRA trains an adapter. RFT is managed GRPO with a built-in reward; Serverless RL runs your own loop.
 Images and videos go in user messages (SFT with its validation set, RFT, Serverless RL and the long-context ids; not DPO) and
-are opened per organisation: `nextron-cloud models` lists them in a model's `input` when they are open to yours. The
+are opened per organisation: `nexcloud models` lists them in a model's `input` when they are open to yours. The
 format, video settings and their cost: the SDK guide's
-[media.md](https://github.com/Physion-Labs/nextron-python/blob/main/skills/nextron-cloud/references/media.md).
+[media.md](https://github.com/Physion-Labs/nexcloud-python/blob/main/skills/nextron-cloud/references/media.md).
 Tool calls train in SFT and LoRA, and in RFT prompts and DPO pairs where the model has the method, from samples in
 OpenAI's format (`tools`, assistant `tool_calls`, `tool` messages): the SDK guide's
-[data.md](https://github.com/Physion-Labs/nextron-python/blob/main/skills/nextron-cloud/references/data.md#tool-calls).
+[data.md](https://github.com/Physion-Labs/nexcloud-python/blob/main/skills/nextron-cloud/references/data.md#tool-calls).
 A job or an RL run can start from a saved model instead of the base model: `from_job` takes a finished job, an RL run
 that trained, or a checkpoint you uploaded, on the models with an Inference entry above
-([training.md](https://github.com/Physion-Labs/nextron-python/blob/main/skills/nextron-cloud/references/training.md#start-from-a-jobs-model)).
-A long job of the Olmo 3 7B models saves its state about every half hour: after a node failure it goes on from the
-last save by itself, and a job that failed can be resumed from it with `nextron-cloud jobs resume job_...`
-([training.md](https://github.com/Physion-Labs/nextron-python/blob/main/skills/nextron-cloud/references/training.md#resume-a-failed-job)).
+([training.md](https://github.com/Physion-Labs/nexcloud-python/blob/main/skills/nextron-cloud/references/training.md#start-from-a-jobs-model)).
+A long job of the Olmo 3 7B models saves its state about every half hour: after a failure it goes on from the
+last save by itself, and a job that failed can be resumed from it with `nexcloud jobs resume job_...`
+([training.md](https://github.com/Physion-Labs/nexcloud-python/blob/main/skills/nextron-cloud/references/training.md#resume-a-failed-job)).
 
 ## Quickstart: managed SFT
 
@@ -112,16 +109,16 @@ python recipes/chat_sft/train.py --yes                # train; prints the valida
 ## Quickstart: Serverless RL
 
 ```bash
-nextron-cloud rl start --model qwen3.8-27b --max-hours 1 --yes     # prints the run's id
-nextron-cloud rl wait rl_...                                       # until the model is loaded, 6-8 minutes
+nexcloud rl start --model qwen3.8-27b --max-hours 1 --yes     # prints the run's id
+nexcloud rl wait rl_...                                       # until the model is loaded, 6-8 minutes
 python recipes/math_rl/train.py rl_... --steps 10 --eval-every 10   # sample, score here, train; stops the run
-nextron-cloud rl stop rl_... --wait                                # always, in case the loop stopped early
+nexcloud rl stop rl_... --wait                                # always, in case the loop stopped early
 ```
 
 The loop, from [recipes/math_rl/train.py](recipes/math_rl/train.py):
 
 ```python
-with NexTron().rl.connect(run_id) as live:
+with NexCloud().rl.connect(run_id) as live:
     for step in range(steps):
         batch = live.sample([prompt(p) for p, _ in problems], n=8, max_tokens=512)     # one request, every prompt
         rewards = [[score(reply, answer)[0] for reply in group] for (_, answer), group in zip(problems, batch)]
@@ -134,10 +131,10 @@ An RL run holds one training loop: start a new one for the next recipe.
 ## Try the trained model
 
 ```bash
-nextron-cloud inference start --job job_... --max-hours 1 --yes   # the job's checkpoint on our GPUs, no download
-nextron-cloud inference wait inf_...
-nextron-cloud inference url inf_...                               # the base URL for an OpenAI client
-nextron-cloud inference stop inf_... --wait                       # always, when you are done: it holds credits until it stops
+nexcloud inference start --job job_... --max-hours 1 --yes   # the job's checkpoint on our GPUs, no download
+nexcloud inference wait inf_...
+nexcloud inference url inf_...                               # the base URL for an OpenAI client
+nexcloud inference stop inf_... --wait                       # always, when you are done: it holds credits until it stops
 ```
 
 ## tinker-cookbook on Serverless RL
@@ -145,15 +142,15 @@ nextron-cloud inference stop inf_... --wait                       # always, when
 Code written for the `tinker` SDK runs unchanged against an RL run: point it at the run and go.
 
 ```bash
-nextron-cloud rl start --model qwen3.8-27b --max-hours 1 --yes
-nextron-cloud rl wait rl_... && eval "$(nextron-cloud rl env rl_...)"   # sets TINKER_BASE_URL and TINKER_API_KEY
+nexcloud rl start --model qwen3.8-27b --max-hours 1 --yes
+nexcloud rl wait rl_... && eval "$(nexcloud rl env rl_...)"   # sets TINKER_BASE_URL and TINKER_API_KEY
 nexcloud-cookbook check                       # the RL run answers: model, context length, one sampled reply
 nexcloud-cookbook run gsm8k                   # 3 short steps of the cookbook's math_rl recipe, about 2 minutes
-nextron-cloud rl stop rl_... --wait
+nexcloud rl stop rl_... --wait
 ```
 
 `nexcloud-cookbook run <name> key=value ...` runs a cookbook recipe with our tested arguments and your changes;
-`nexcloud-cookbook show <name>` prints the command. Measured on one node of 8 H100, Qwen3.8-27B, all weights, tinker
+`nexcloud-cookbook show <name>` prints the command. Measured on Qwen3.8-27B, all weights, tinker
 0.39.0 and tinker-cookbook 0.6.1 unmodified ([docs/results.md](docs/results.md)):
 
 | Recipe | Held-out metric | Before | After | Steps |

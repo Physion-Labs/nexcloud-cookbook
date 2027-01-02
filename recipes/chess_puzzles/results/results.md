@@ -5,7 +5,7 @@ All runs fully fine-tune the model `qwen4-35b-a3b`. Scores come from
 bootstrap over puzzles, 10,000 resamples, seed 0). Tokens, steps, validation losses and training times are from
 NexCloud's job records; charges are billed tokens at the list price of full fine-tuning, $0.40 per million tokens.
 
-Tested with `nextron-cloud` 0.3.1.
+Tested with `nextron-cloud` 0.3.1, the SDK published as `nexcloud` since 0.4.0.
 
 ## Data
 

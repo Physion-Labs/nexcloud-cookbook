@@ -5,7 +5,7 @@ prints the command; `nexcloud-cookbook run <name> key=value ...` runs it with yo
 `runs/<name>-<time>/` (`metrics.jsonl`, the cookbook's HTML traces).
 
 An RL run holds one training loop, so each `nexcloud-cookbook run` needs its own RL run: start, wait,
-`eval "$(nextron-cloud rl env rl_...)"` again, run, stop.
+`eval "$(nexcloud rl env rl_...)"` again, run, stop.
 
 The recipes are set up for `qwen3.8-27b` (its tokenizer and chat template): `nexcloud-cookbook run` refuses an RL run
 of another model.
@@ -60,10 +60,10 @@ docker run -d -p 127.0.0.1:8080:8080 \
   volcengine/sandbox-fusion:server-20250609
 export SANDBOX_URL=http://127.0.0.1:8080/run_code
 
-nextron-cloud rl start --model qwen3.8-27b --max-hours 3 --max-context 16384 --yes
-nextron-cloud rl wait rl_... && eval "$(nextron-cloud rl env rl_...)"
+nexcloud rl start --model qwen3.8-27b --max-hours 3 --max-context 16384 --yes
+nexcloud rl wait rl_... && eval "$(nexcloud rl env rl_...)"
 nexcloud-cookbook run code
-nextron-cloud rl stop rl_... --wait
+nexcloud rl stop rl_... --wait
 ```
 
 32 problems x 8 episodes per step, up to two turns of 4,096 tokens. A step takes 3-4 minutes (sampling 140-190 s,
@@ -81,7 +81,7 @@ loss off (`eval_every=0`; `eval_every=8` turns it on: 500 test conversations sco
 2.29 -> 1.71 after two steps in our run). Train NLL fell
 from 2.17 to 1.46 in five steps; each step trains in 8.5 s, and the cookbook renders the next batch on your CPU for
 about a minute. For plain supervised fine-tuning a
-managed job (`nextron-cloud jobs create`) is simpler and cheaper; this recipe is for loops that mix supervised and RL
+managed job (`nexcloud jobs create`) is simpler and cheaper; this recipe is for loops that mix supervised and RL
 steps.
 
 ## Your own task

@@ -16,7 +16,7 @@ DafnyBench and Verina tasks, where LoRA's misses were mostly incomplete or incor
 solves 74.7% of these 83 tasks
 and r32 62.7%, **+12.0 points, with all 10 tasks that only one model solves going to FFT**. On the 186
 translation-style tasks (APPS, HumanEval, NumPy, BigNum) the two methods tie (+0.5). LoRA rank 128 (r128) reaches 68.3%
-(+1.33 for FFT). The untrained model solves 40.0%. Each run trains 1 epoch on one node of 8 H100s with
+(+1.33 for FFT). The untrained model solves 40.0%. Each run trains 1 epoch with
 the same data and settings except the method and learning rate (LR), and NexCloud bills both methods at the same per-token
 price: **$31.41** per run (31.4 million billed tokens). Training took **45 min** (FFT), **32 min** (r32) and **35 min** (r128).
 
@@ -76,8 +76,8 @@ other model sizes and smaller training sets are in [results/results.md](results/
 this repository; data and replies are written under `recipes/formal_verification_dafny/`.
 
 ```bash
-pip install "nextron-cloud>=0.1.2" "pyarrow==22.0.0" "numpy==2.2.6"
-export NEXTRON_API_KEY=nk_live_...
+pip install "nexcloud>=0.4.0" "pyarrow==22.0.0" "numpy==2.2.6"
+export NEXCLOUD_API_KEY=nk_live_...
 
 # 1. Data (free): downloads the pinned sources and builds the training, validation, dev and test files.
 #    About 0.9 GB of disk and 3 GB of memory; 1 to 2 minutes after the download.
@@ -154,7 +154,7 @@ estimate only ($31.41 per 1-epoch job). Get the dataset ids with `python recipes
 alpha 256: `5e-5,1e-4`).
 
 ```bash
-nextron-cloud sweep --name dafny-lr-full --model qwen3.8-27b --dataset ds_... --layout 1x8-h100 \
+nexcloud sweep --name dafny-lr-full --model qwen3.8-27b --dataset ds_... \
     --param train_type=full --param num_train_epochs=1 --param batch_size=64 --param lr_scheduler_type=cosine \
     --param warmup_ratio=0.03 --param weight_decay=0.1 --param max_grad_norm=1.0 --param max_seq_len=65536 \
     --param seed=42 --param eval_steps=36 --param val_dataset_id=ds_... \

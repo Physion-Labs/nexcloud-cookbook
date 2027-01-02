@@ -4,8 +4,8 @@
 (brainstorming, open questions, rewriting, coding, chat), and 500 more as the validation set. Every weight is trained.
 
 ```bash
-pip install nextron-cloud datasets
-export NEXTRON_API_KEY=nk_live_...
+pip install nexcloud datasets
+export NEXCLOUD_API_KEY=nk_live_...
 python recipes/chat_sft/data.py                       # no_robots_train.jsonl, no_robots_val.jsonl
 python recipes/chat_sft/train.py                      # uploads them, prints the steps and the price; starts nothing
 python recipes/chat_sft/train.py --yes                # train; prints the validation loss as it goes
@@ -15,17 +15,17 @@ python recipes/chat_sft/train.py --model gemma-4-26b-a4b --yes
 Then try the model without downloading it:
 
 ```bash
-nextron-cloud inference start --job job_... --max-hours 1 --yes
-nextron-cloud inference wait inf_...
-nextron-cloud inference url inf_...                   # the base URL for an OpenAI client
-nextron-cloud inference stop inf_... --wait           # always, when you are done: it holds credits until it stops
+nexcloud inference start --job job_... --max-hours 1 --yes
+nexcloud inference wait inf_...
+nexcloud inference url inf_...                   # the base URL for an OpenAI client
+nexcloud inference stop inf_... --wait           # always, when you are done: it holds credits until it stops
 ```
 
 ## Settings
 
 - `--epochs 1`, `--learning-rate 1e-5`: from the sweep below.
-- `--tokens-per-gpu 16384`: the batch size is set so each GPU packs about 16K tokens a step (448 conversations on 8
-  GPUs, 63 steps for 3 epochs). Without it a step packs 128K tokens a GPU on Qwen3.8-27B, which is 3 steps an epoch here.
+- `--tokens-per-step 131072`: the batch size is set so a step packs about 128K tokens (448 conversations, 63 steps
+  for 3 epochs). Without it the service's default step is 3 steps an epoch here on Qwen3.8-27B.
 
 ## Results
 
@@ -34,7 +34,7 @@ nextron-cloud inference stop inf_... --wait           # always, when you are don
 Figure 1. **Lowest and final validation loss for each learning rate** on the 500 NoRobots validation
 conversations (lower is better).
 
-Qwen3.8-27B, one node of 8 H100, all weights, 448 conversations a step, 3 epochs (63 steps), validation every 6 steps:
+Qwen3.8-27B, all weights, 448 conversations a step, 3 epochs (63 steps), validation every 6 steps:
 
 | learning rate | lowest val_loss (step) | val_loss at the end | tokens/s/GPU | cost |
 |---|---|---|---|---|

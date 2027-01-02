@@ -11,7 +11,7 @@ import json
 import re
 from pathlib import Path
 
-from nextron_cloud import NexTron
+from nexcloud import NexCloud
 
 
 def prompt(row: dict, root: Path) -> list:
@@ -42,7 +42,7 @@ def main():
     parser.add_argument("--test", default="clocks/test.jsonl")
     parser.add_argument("--base", action="store_true", help="512 reply tokens instead of 16: a base model reasons first")
     args = parser.parse_args()
-    client = NexTron()
+    client = NexCloud()
     rows = [json.loads(line) for line in open(args.test)]
     prompts = [prompt(row, Path(args.test).parent) for row in rows]
     paths = sorted({part["image"] for p in prompts for part in p[0]["content"] if part["type"] == "image"})

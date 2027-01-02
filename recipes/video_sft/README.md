@@ -7,8 +7,8 @@ the same count gets 1 in 6. Qwen3.8-27B trains every weight; Gemma-4-26B-A4B tra
 
 ```bash
 brew install ffmpeg                                   # or apt install ffmpeg: the videos are drawn locally
-pip install nextron-cloud
-export NEXTRON_API_KEY=nk_live_...
+pip install nexcloud
+export NEXCLOUD_API_KEY=nk_live_...
 python recipes/video_sft/data.py                      # bounce/: train.jsonl (800), test.jsonl (100) and the MP4s
 python recipes/video_sft/train.py                     # uploads train.jsonl with its videos, prints the steps and the price
 python recipes/video_sft/train.py --yes               # train; prints the loss of every step and the job id
@@ -17,9 +17,9 @@ python recipes/video_sft/evaluate.py job_...          # serve the trained model,
 python recipes/video_sft/train.py --model gemma-4-26b-a4b --lora --learning-rate 1e-4 --video-frame-tokens 140 --yes
 ```
 
-`nextron-cloud models` lists `video` in the `input` of the models that take videos. The format, the limits and what
+`nexcloud models` lists `video` in the `input` of the models that take videos. The format, the limits and what
 each video setting costs are in the SDK guide's
-[media.md](https://github.com/Physion-Labs/nextron-python/blob/main/skills/nextron-cloud/references/media.md).
+[media.md](https://github.com/Physion-Labs/nexcloud-python/blob/main/skills/nextron-cloud/references/media.md).
 
 ## What the scripts do
 
@@ -29,8 +29,8 @@ each video setting costs are in the SDK guide's
   show each one.
 - `datasets.upload` packs the JSONL and the 800 MP4s (8 MB) into one upload; the server checks and re-encodes them.
 - `train.py` sizes the batch from the dataset's tokens at the job's video settings (the estimate counts them), so
-  each GPU packs about 16K tokens a step. `--video-fps` (Qwen), `--video-max-frames` and `--video-frame-tokens`
-  change the settings.
+  a step packs about 128K tokens. `--video-fps` (Qwen), `--video-max-frames` and `--video-frame-tokens` change the
+  settings.
 - `test.jsonl` is held out; the job runs without a validation set and reports training loss only.
 - `evaluate.py` uploads the 100 test videos as one dataset, starts an inference run of the job's model (it reads
   each video at the settings the job trained with), asks every question with greedy decoding and up to 120 tokens,
@@ -43,7 +43,7 @@ each video setting costs are in the SDK guide's
 Figure 1. **Held-out clips answered correctly, out of 100.** Qwen3.8-27B before and after full fine-tuning;
 Gemma-4-26B-A4B after LoRA (no base result reported).
 
-Measured with `evaluate.py` on the 100 held-out clips, 3 epochs on one 8-GPU node each (2026-11-23):
+Measured with `evaluate.py` on the 100 held-out clips, 3 epochs each (2026-11-23):
 
 | Model | Training | Video settings | Steps | Charged | Count right | Count and walls |
 |---|---|---|---|---|---|---|

@@ -1,10 +1,10 @@
 # Results: NMR structure elucidation on NexCloud
 
-All runs use one node of 8 H100s (`1x8-h100`); the main runs use `qwen3.8-27b`. Exact-match scores and confidence
+The main runs use `qwen3.8-27b`. Exact-match scores and confidence
 intervals come from `evaluate.py score` and `evaluate.py compare` (paired bootstrap over items, 10,000 resamples, seed
 15). Costs are billed amounts.
 
-Tested with `nextron-cloud` 0.1.0rc57.
+Tested with `nexcloud` 0.1.0rc57.
 
 ## Data
 

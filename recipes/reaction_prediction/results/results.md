@@ -1,10 +1,10 @@
 # Results: reaction prediction on NexCloud
 
-The main runs use the model `qwen3.8-27b`; the last section repeats the recipe on `gemma-4-26b-a4b`. Every run uses one
-node of 8 H100s (`1x8-h100`). Exact-match scores and confidence intervals come from `evaluate.py score` and `evaluate.py
+The main runs use the model `qwen3.8-27b`; the last section repeats the recipe on `gemma-4-26b-a4b`.
+Exact-match scores and confidence intervals come from `evaluate.py score` and `evaluate.py
 compare` (paired bootstrap over items, 10,000 resamples, seed 20261121). Costs are billed amounts.
 
-Tested with `nextron-cloud` 0.1.0rc57.
+Tested with `nexcloud` 0.1.0rc57.
 
 ## Data
 

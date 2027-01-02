@@ -1,6 +1,6 @@
 """Reinforcement fine-tuning (RFT, GRPO) on MATH: NexCloud runs the whole loop (sampling, the `boxed` reward, training); you only send prompts.
 
-    export NEXTRON_API_KEY=nk_live_...
+    export NEXCLOUD_API_KEY=nk_live_...
     python recipes/math_rft/data.py                    # math_numeric.jsonl
     python recipes/math_rft/train.py                   # uploads it, prints the price; starts nothing
     python recipes/math_rft/train.py --yes             # start the job and print each round's reward
@@ -12,7 +12,7 @@ import argparse
 import hashlib
 from pathlib import Path
 
-from nextron_cloud import NexTron
+from nexcloud import NexCloud
 
 
 def uploaded(client, path, name):
@@ -34,7 +34,7 @@ def main():
     parser.add_argument("--learning-rate", type=float, default=2e-6)
     parser.add_argument("--yes", action="store_true", help="start the job (it is charged per token)")
     args = parser.parse_args()
-    client = NexTron()
+    client = NexCloud()
     dataset = uploaded(client, args.data, "math numeric (rft)")
     job = dict(model=args.model, dataset_id=dataset.id,
                params={"train_type": "grpo", "reward": "boxed", "max_steps": args.rounds, "batch_size": args.prompts,

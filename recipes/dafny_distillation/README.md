@@ -78,8 +78,8 @@ matched runs fail, settings and generation details are in
 this repository; data and replies are written under `recipes/dafny_distillation/`.
 
 ```bash
-pip install "nextron-cloud==0.3.1" "pyarrow==22.0.0" "numpy==2.2.6"
-export NEXTRON_API_KEY=nk_live_...
+pip install "nexcloud==0.4.0" "pyarrow==22.0.0" "numpy==2.2.6"
+export NEXCLOUD_API_KEY=nk_live_...
 
 # 0. Checker (free): builds the Dafny 4.11.0 checker image once (used by generate.py and evaluate.py).
 python recipes/dafny_distillation/evaluate.py build-image
@@ -123,7 +123,7 @@ python recipes/dafny_distillation/train.py student --yes         # PAID: $9.83; 
 python recipes/dafny_distillation/train.py baseline --yes        # PAID: $6.28; about 9 min of training
 # Each finished job prints its loss / val_loss summary and billed charge (saved to data/jobs/<job id>.json).
 python recipes/dafny_distillation/train.py report                # free: table of the recipe's jobs
-nextron-cloud report --tag dafny_distillation --table             # the same table from the CLI
+nexcloud report --tag dafny_distillation --table             # the same table from the CLI
 
 # 6. Evaluate: prints the price and stops; --yes serves the model, asks all 300 test tasks, stops the run.
 python recipes/dafny_distillation/evaluate.py run --job job_... --set test --out recipes/dafny_distillation/results/student_test.jsonl --yes
@@ -186,12 +186,12 @@ python recipes/dafny_distillation/evaluate.py table
   (uploads and estimates only; free). Then pick on the 150 dev tasks:
 
 ```bash
-nextron-cloud sweep --name dafny-student-lr --model qwen3.5-4b --dataset ds_... \
+nexcloud sweep --name dafny-student-lr --model qwen3.5-4b --dataset ds_... \
     --param train_type=full --param num_train_epochs=1 --param batch_size=64 --param lr_scheduler_type=cosine \
     --param warmup_ratio=0.03 --param weight_decay=0.1 --param max_grad_norm=1.0 --param seed=42 \
     --param max_seq_len=65536 --param eval_steps=56 --param val_dataset_id=ds_... \
     --grid learning_rate=5e-6,1e-5,2e-5                          # add --yes to start the jobs
-nextron-cloud report --tag sweep:dafny-student-lr --table        # settings, losses, tokens and charge side by side
+nexcloud report --tag sweep:dafny-student-lr --table        # settings, losses, tokens and charge side by side
 python recipes/dafny_distillation/evaluate.py run --job job_... --set dev \
     --out recipes/dafny_distillation/results/lr_<lr>_dev.jsonl --yes   # then evaluate.py score on that file
 ```

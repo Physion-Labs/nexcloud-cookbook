@@ -24,7 +24,7 @@ Stages 1 and 2 report validation loss on stage1_val.jsonl. Charges are at the li
 ($0.50 per million training tokens). Re-running the same command reuses the uploaded datasets and returns the same job (a new one if that job failed).
 When a job finishes, its losses (jobs.metrics) are printed and saved as data/jobs/<job id>.metrics.json.
 `report` prints NexCloud's report (experiments.report) for every job tagged instruction_following, like
-`nextron-cloud report --tag instruction_following --table`.
+`nexcloud report --tag instruction_following --table`.
 """
 from __future__ import annotations
 
@@ -88,8 +88,8 @@ REPORT_COLUMNS = ["id", "name", "state", "steps", "loss", "best_val_loss", "best
 
 
 def report(client) -> None:
-    """Free: one row per job of this recipe (NexCloud's experiments.report, the same rows as `nextron-cloud report`)."""
-    from nextron_cloud import experiments
+    """Free: one row per job of this recipe (NexCloud's experiments.report, the same rows as `nexcloud report`)."""
+    from nexcloud import experiments
     rows = experiments.report(client, tag=TAG)
     print("\t".join(REPORT_COLUMNS))
     for row in rows:
@@ -120,8 +120,8 @@ def save_losses(client, job_id: str) -> None:
 
 def main() -> None:
     if sys.argv[1:2] == ["report"]:
-        from nextron_cloud import NexTron
-        report(NexTron())
+        from nexcloud import NexCloud
+        report(NexCloud())
         return
     ap = argparse.ArgumentParser(description="Three-stage full fine-tuning of OLMo-3-7B for instruction following.")
     ap.add_argument("--stage", choices=["1", "2", "3", "single-only", "small-stage3"],
@@ -146,8 +146,8 @@ def main() -> None:
         print(json.dumps({"model": MODEL, "params": params}, indent=1))
         return
 
-    from nextron_cloud import NexTron
-    client = NexTron()
+    from nexcloud import NexCloud
+    client = NexCloud()
     job_id = a.job
     if not job_id:
         cfg = STAGES[a.stage]

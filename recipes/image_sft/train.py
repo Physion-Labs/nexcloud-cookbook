@@ -1,20 +1,20 @@
 """Fine-tune on images: read analog clocks (full or LoRA).
 
-    export NEXTRON_API_KEY=nk_live_...
+    export NEXCLOUD_API_KEY=nk_live_...
     python recipes/image_sft/data.py                          # clocks/train.jsonl, clocks/test.jsonl and their PNGs
     python recipes/image_sft/train.py                         # uploads train.jsonl with its images, prints the steps and the price
     python recipes/image_sft/train.py --yes                   # start the job, follow it, print the loss of every step
     python recipes/image_sft/train.py --model qwen3.5-9b --lora --yes
 
 `datasets.upload` packs the JSONL and every image it names into one upload; the server checks each image.
-`nextron-cloud models` lists `image` in the `input` of the models that take images. Then evaluate.py serves the job's
+`nexcloud models` lists `image` in the `input` of the models that take images. Then evaluate.py serves the job's
 model and scores it on test.jsonl.
 """
 import argparse
 import hashlib
 from pathlib import Path
 
-from nextron_cloud import NexTron
+from nexcloud import NexCloud
 
 
 def uploaded(client, path, name):
@@ -34,12 +34,12 @@ def main():
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--learning-rate", type=float, help="default 2e-5 full, 2e-4 LoRA")
     # 6,000 short samples: the default step packs ~512K tokens (3 steps an epoch); 264 is the smallest batch the
-    # service takes for this data on 8 GPUs (8K tokens a GPU), 23 steps an epoch
+    # service takes for this data, 23 steps an epoch
     parser.add_argument("--batch-size", type=int, default=264)
     parser.add_argument("--name", default="image_sft")
     parser.add_argument("--yes", action="store_true", help="start the job (it is charged per trained token)")
     args = parser.parse_args()
-    client = NexTron()
+    client = NexCloud()
     learning_rate = args.learning_rate or (2e-4 if args.lora else 2e-5)
     params = {"train_type": "lora" if args.lora else "full", "num_train_epochs": args.epochs,
               "learning_rate": learning_rate, "batch_size": args.batch_size}

@@ -12,7 +12,7 @@ crystals whose formulas never occur in training.
 95% CI −0.0102 to −0.0075).** Full fine-tuning puts 77.0% of predictions within 0.05 eV/atom of the DFT value and LoRA
 70.7%. Against the baselines the gain is far larger: full fine-tuning has **87% lower error than a constant guess**
 (MAE 0.292, 18.8% within 0.05 eV/atom) and **90% lower than the untrained model** (MAE 0.360, 21.6%). Both runs train
-1 epoch on one node of 8 H100s, with the same data and settings except the method and learning rate. NexCloud bills
+1 epoch, with the same data and settings except the method and learning rate. NexCloud bills
 both methods at the same per-token price: **$614.07** per run (614.1 million billed tokens). Training took **8 h 35
 min** (full fine-tuning) and **7 h 47 min** (LoRA). With 100,000 training samples instead of 1,500,000, the errors are
 about 2.7–2.9 times higher (0.107 vs 0.124 eV/atom); full fine-tuning is lower at both sizes.
@@ -53,7 +53,7 @@ Table 2. **Training.** Billed amounts, from NexCloud's job records.
 | Validation loss, step 293 → 2,940 | 0.3809 → 0.3152 | 0.3892 → 0.3307 |
 | Training time | 8 h 35 min | 7 h 47 min |
 
-NexCloud's job notice reports about 510 samples per step (512 asked; each GPU packs 26,200 tokens), so one epoch is
+NexCloud's job notice reports about 510 samples per step (512 asked), so one epoch is
 2,940 steps rather than 2,930; the billed tokens equal exactly one pass over the file. The learning rates were set
 before the runs and checked on a 100,000-sample subset (Table 3 in results.md). Each method was trained once, so the
 intervals cover test sampling only. Settings, the 100,000-sample comparison and the learning-rate sweep are in
@@ -65,8 +65,8 @@ intervals cover test sampling only. Settings, the 100,000-sample comparison and 
 and replies are written under `recipes/crystal_stability/`.
 
 ```bash
-pip install "nextron-cloud>=0.1.0rc57" "pyarrow==26.0.1" "numpy==2.5.5"
-export NEXTRON_API_KEY=nk_live_...
+pip install "nexcloud>=0.4.0" "pyarrow==26.0.1" "numpy==2.5.5"
+export NEXCLOUD_API_KEY=nk_live_...
 
 # 1. Data (free): downloads Alexandria at a pinned revision (30 parquet files, 4.93 GB) and builds the files.
 #    About 6.2 GB of disk and 10 GB of memory; a few minutes on 8 cores after the download.
@@ -122,14 +122,14 @@ grid for full fine-tuning on the 100,000-sample subset; for LoRA use `train_type
 sweep `learning_rate=1e-4,2e-4,4e-4`. Each 1-epoch job on the subset costs $40.94.
 
 ```bash
-nextron-cloud sweep --name crystal-lr-full --model qwen3.8-27b --dataset ds_... --layout 1x8-h100 \
+nexcloud sweep --name crystal-lr-full --model qwen3.8-27b --dataset ds_... \
     --param train_type=full --param num_train_epochs=1 --param batch_size=512 --param lr_scheduler_type=cosine \
     --param warmup_ratio=0.03 --param weight_decay=0.1 --param max_grad_norm=1.0 --param max_seq_len=65536 \
     --param seed=42 --param eval_steps=20 --param val_dataset_id=ds_... \
     --grid learning_rate=5e-6,2e-5,4e-5           # add --yes to start the jobs
 ```
 
-When the sweep jobs have finished (`nextron-cloud report --tag sweep:crystal-lr-full --table`), score each
+When the sweep jobs have finished (`nexcloud report --tag sweep:crystal-lr-full --table`), score each
 sweep job on the 2,000 dev crystals (formulas in neither training nor test) and pick the lowest dev MAE
 (our sweep: [results/results.md](results/results.md), Table 3):
 

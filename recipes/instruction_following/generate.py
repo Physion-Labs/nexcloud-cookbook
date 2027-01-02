@@ -63,8 +63,8 @@ def sample_all(a, pool: list[dict], out: Path) -> None:
     print(f"{len(pool):,} prompts, {len(done):,} already sampled", flush=True)
     if not todo:
         return
-    from nextron_cloud import NexTron
-    client = NexTron()
+    from nexcloud import NexCloud
+    client = NexCloud()
     quote = client.inference.estimate(job_id=a.job, max_hours=a.max_hours)
     if quote.credits is None or not quote.enough:
         raise SystemExit(f"{a.job} cannot be served now, or the balance is too low for the hold")

@@ -10,8 +10,8 @@ supporting information of published papers: 1,373,609 training examples (one 1H 
 and a test set of 5,000 molecules whose scaffolds never occur in training.
 
 **Full fine-tuning beats LoRA on this task: 38.84% vs 24.88% exact match, +13.96 points (95% CI 12.78 to 15.16).** It is
-ahead with a 13C spectrum (41.85% vs 26.71%) and with the 1H spectrum alone (20.31% vs 13.59%). Both runs train 1 epoch
-on one node of 8 H100s, with the same data and settings except the method and learning rate. Full fine-tuning took **7 h
+ahead with a 13C spectrum (41.85% vs 26.71%) and with the 1H spectrum alone (20.31% vs 13.59%). Both runs train 1 epoch,
+with the same data and settings except the method and learning rate. Full fine-tuning took **7 h
 31 min** of training time and LoRA **6 h 21 min**, for **$500.30** per run either way (500.3 million billed tokens).
 
 ## Results
@@ -38,7 +38,7 @@ Table 1. **Training.** Billed amounts, from NexCloud's job records.
 | Billed tokens / charge | 500,296,894 / $500.30 | 500,296,894 / $500.30 |
 | Training time | 7 h 31 min | 6 h 21 min |
 
-NexCloud's job notice reports about 510 samples per step (512 asked; each GPU packs 23,310 tokens), so one epoch is
+NexCloud's job notice reports about 510 samples per step (512 asked), so one epoch is
 2,688 steps rather than 2,683; the billed tokens equal exactly one pass over the file. Full fine-tuning and LoRA cost
 the same, because NexCloud bills tokens. The learning rates come from the reaction-prediction recipe and were checked on
 a 100,000-example subset. Each method was trained once, so the intervals cover test sampling only. Details, the
@@ -50,8 +50,8 @@ learning-rate check and the results of a smaller model are in [results/results.m
 and replies are written under `recipes/nmr_structure_elucidation/`.
 
 ```bash
-pip install "nextron-cloud>=0.1.0rc57" "rdkit==2026.9.2" "pyarrow==26.0.1" "numpy==2.5.5"
-export NEXTRON_API_KEY=nk_live_...
+pip install "nexcloud>=0.4.0" "rdkit==2026.9.2" "pyarrow==26.0.1" "numpy==2.5.5"
+export NEXCLOUD_API_KEY=nk_live_...
 
 # 1. Data (free): downloads NMRexp at a pinned revision (317 MB) and builds the train/val/dev/test files.
 #    About 1.3 GB of disk at the end (the download is kept in data/raw/); about 10 min on 4 cores (estimate).
@@ -111,7 +111,7 @@ for a cheaper sweep). This is our learning-rate grid for full fine-tuning on the
 128). Each 1-epoch job on the subset costs $36.45.
 
 ```bash
-nextron-cloud sweep --name nmr-lr-full --model qwen3.8-27b --dataset ds_... --layout 1x8-h100 \
+nexcloud sweep --name nmr-lr-full --model qwen3.8-27b --dataset ds_... \
     --param train_type=full --param num_train_epochs=1 --param batch_size=512 --param lr_scheduler_type=cosine \
     --param warmup_ratio=0.03 --param weight_decay=0.1 --param max_grad_norm=1.0 --param seed=42 \
     --param max_seq_len=65536 --param eval_steps=20 --param val_dataset_id=ds_... \

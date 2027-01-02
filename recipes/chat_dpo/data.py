@@ -6,7 +6,7 @@
 import argparse
 
 from datasets import load_dataset
-from nextron_cloud import write_jsonl
+from nexcloud import write_jsonl
 
 
 def main():

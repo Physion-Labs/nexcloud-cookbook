@@ -98,7 +98,7 @@ def save_billing(client, run_id, path: Path) -> None:
         print(f"bill for {run_id}: {b.billing}, charge ${b.charged_credits / 100:.2f}"
               + (f", tokens {b.usage_charged} at {b.token_prices} cents per million" if b.usage_charged else "")
               + (f", {b.seconds_charged:,} s at ${b.price_per_hour / 100:.2f}/h" if b.seconds_charged else "")
-              + ("" if b.billing == "settled" else " (not settled yet: `nextron-cloud jobs billing "
+              + ("" if b.billing == "settled" else " (not settled yet: `nexcloud jobs billing "
                  f"{run_id}` shows the final charge)"), flush=True)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
@@ -125,7 +125,7 @@ def stop_run(client, run_id, name, bill_dir: Path | None = None, bill_prefix: st
                     break
                 except Exception as e:  # noqa: BLE001
                     if attempt == 2:
-                        print(f"!!! STOP IT BY HAND: nextron-cloud inference stop {rid}   ({e})", flush=True)
+                        print(f"!!! STOP IT BY HAND: nexcloud inference stop {rid}   ({e})", flush=True)
                     time.sleep(5)
     finally:
         for s, h in old.items():
@@ -151,8 +151,8 @@ def run(a) -> None:
             todo[bench] = rows[len(done):]
     if not todo:
         return
-    from nextron_cloud import NexTron
-    client = NexTron()
+    from nexcloud import NexCloud
+    client = NexCloud()
     who = dict(job_id=a.job) if a.job else dict(model=a.model or MODEL)
     quote = client.inference.estimate(max_hours=a.max_hours, **who)
     print(f"inference run of {a.job or a.model or MODEL}: holds ${(quote.credits or 0) / 100:.2f} for at most "

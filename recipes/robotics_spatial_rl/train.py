@@ -167,7 +167,7 @@ def stop_run(client, run_id: str | None, name: str, started_after: float) -> Non
         if run.close_requested or run.state in ("closing", "closed", "failed"):
             return   # already stopping or stopped (for example after live.finish())
     except Exception as e:  # noqa: BLE001
-        print(f"could not check the run ({type(e).__name__}: {e}); check `nextron-cloud rl list` and stop any "
+        print(f"could not check the run ({type(e).__name__}: {e}); check `nexcloud rl list` and stop any "
               f"run of yours still running", flush=True)
         if run_id is None:
             return
@@ -179,7 +179,7 @@ def stop_run(client, run_id: str | None, name: str, started_after: float) -> Non
         except Exception as e:  # noqa: BLE001
             print(f"stop failed ({type(e).__name__}: {e}); retrying", flush=True)
             time.sleep(10 * (attempt + 1))
-    print(f"COULD NOT STOP {run_id}: run `nextron-cloud rl stop {run_id}` now", flush=True)
+    print(f"COULD NOT STOP {run_id}: run `nexcloud rl stop {run_id}` now", flush=True)
 
 
 def show_rl_metrics(client, run_id: str, out: Path) -> None:
@@ -192,7 +192,7 @@ def show_rl_metrics(client, run_id: str, out: Path) -> None:
         for i in range(0, len(cells), 10):
             print("  " + "  ".join(cells[i:i + 10]), flush=True)
     except Exception as e:  # noqa: BLE001
-        print(f"could not read the run's metrics ({type(e).__name__}: {e}); see `nextron-cloud rl metrics {run_id}`",
+        print(f"could not read the run's metrics ({type(e).__name__}: {e}); see `nexcloud rl metrics {run_id}`",
               flush=True)
 
 
@@ -231,8 +231,8 @@ def main() -> None:
         raise SystemExit(f"{len(missing):,} images missing under {DATA} (e.g. {missing[0]}): run data.py first")
     print(f"{len(pool):,} pool questions, {len(dev):,} dev questions, {len(images):,} images", flush=True)
 
-    from nextron_cloud import NexTron
-    client = NexTron()
+    from nexcloud import NexCloud
+    client = NexCloud()
     quote = client.rl.estimate(model=MODEL, max_hours=a.max_hours)
     if quote.credits is None or not quote.enough:
         raise SystemExit("this model has no RL runs now, or the balance is too low for the hold")

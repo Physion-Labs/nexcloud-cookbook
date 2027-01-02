@@ -17,8 +17,8 @@ stops if none comes back as a plain answer.
 
 Run with pinned packages, e.g.
   uv run --no-project --python 3.12 --with pyarrow==26.0.1 --with pillow==13.0.0 --with numpy==2.1.3 \
-      --with openai==1.59.7 --with nextron-cloud==0.3.1 python -I recipes/robotics_spatial_rl/evaluate.py ...
-NEXTRON_API_KEY must be set for `run`.
+      --with openai==1.59.7 --with nexcloud==0.4.0 python -I recipes/robotics_spatial_rl/evaluate.py ...
+NEXCLOUD_API_KEY (or NEXTRON_API_KEY) must be set for `run`.
 """
 from __future__ import annotations
 
@@ -144,7 +144,7 @@ def stop_run(client, run_id, name: str, started_after: float) -> None:
                                            if r.name == name and r.created >= started_after
                                            and r.state in ("queued", "starting", "ready")]
         except Exception as e:  # noqa: BLE001
-            print(f"!!! could not check the runs ({e}): run `nextron-cloud inference list` and stop any of yours",
+            print(f"!!! could not check the runs ({e}): run `nexcloud inference list` and stop any of yours",
                   flush=True)
             return
         for rid in ids:
@@ -155,7 +155,7 @@ def stop_run(client, run_id, name: str, started_after: float) -> None:
                     break
                 except Exception as e:  # noqa: BLE001
                     if attempt == 2:
-                        print(f"!!! STOP IT BY HAND: nextron-cloud inference stop {rid}   ({e})", flush=True)
+                        print(f"!!! STOP IT BY HAND: nexcloud inference stop {rid}   ({e})", flush=True)
                     time.sleep(5)
     finally:
         for s, h in old.items():
@@ -169,10 +169,10 @@ def show_bill(client, run_id: str, out: Path) -> None:
         (out / f"billing_{run_id}.json").write_text(json.dumps(b.model_dump(), indent=1) + "\n", encoding="utf-8")
         print(f"bill for {run_id} ({b.billing}): charged ${b.charged_credits / 100:.2f} of ${b.held_credits / 100:.2f} "
               f"held; tokens by kind {b.usage_charged}; cents per million {b.token_prices}"
-              + ("" if b.billing == "settled" else "; not settled yet, see `nextron-cloud jobs billing " + run_id + "`"),
+              + ("" if b.billing == "settled" else "; not settled yet, see `nexcloud jobs billing " + run_id + "`"),
               flush=True)
     except Exception as e:  # noqa: BLE001
-        print(f"could not read the bill ({type(e).__name__}: {e}); see `nextron-cloud jobs billing {run_id}`",
+        print(f"could not read the bill ({type(e).__name__}: {e}); see `nexcloud jobs billing {run_id}`",
               flush=True)
 
 
@@ -193,8 +193,8 @@ def run(a) -> None:
             todo[bench] = left
     if not todo:
         return
-    from nextron_cloud import NexTron
-    client = NexTron()
+    from nexcloud import NexCloud
+    client = NexCloud()
     who = dict(job_id=a.job) if a.job else dict(model=MODEL)
     quote = client.inference.estimate(max_hours=a.max_hours, **who)
     print(f"inference run of {a.job or MODEL}: holds ${(quote.credits or 0) / 100:.2f} for at most {a.max_hours} h; "
@@ -205,7 +205,7 @@ def run(a) -> None:
         print("price only (free). Add --yes to start the run.")
         return
     from openai import OpenAI
-    key = os.environ["NEXTRON_API_KEY"]
+    key = os.environ.get("NEXCLOUD_API_KEY") or os.environ["NEXTRON_API_KEY"]   # the SDK's order
     out.mkdir(parents=True, exist_ok=True)
     for sig in (signal.SIGTERM, getattr(signal, "SIGHUP", None)):
         if sig is not None:

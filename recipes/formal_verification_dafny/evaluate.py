@@ -780,7 +780,7 @@ def stop_run(client, run_id, name) -> None:
                     break
                 except Exception as e:  # noqa: BLE001
                     if attempt == 2:
-                        print(f"!!! STOP IT BY HAND: nextron-cloud inference stop {rid}   ({e})", flush=True)
+                        print(f"!!! STOP IT BY HAND: nexcloud inference stop {rid}   ({e})", flush=True)
                     time.sleep(5)
     finally:
         for s, h in old.items():
@@ -870,8 +870,8 @@ def main() -> None:
     c.add_argument("b")
     a = ap.parse_args()
     if a.cmd == "run":
-        from nextron_cloud import NexTron
-        evaluate(NexTron(), a.job, Path(a.eval_file or SETS[a.set]), Path(a.out), yes=a.yes, max_hours=a.max_hours,
+        from nexcloud import NexCloud
+        evaluate(NexCloud(), a.job, Path(a.eval_file or SETS[a.set]), Path(a.out), yes=a.yes, max_hours=a.max_hours,
                  model=a.model)
     elif a.cmd == "build-image":
         build_image(Path(a.cache))

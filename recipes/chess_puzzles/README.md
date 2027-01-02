@@ -62,7 +62,7 @@ GPT-6 Sol 312, fine-tuned Qwen 2, untrained Qwen 7,037.
 The strict rule accepts lowercase UCI only: a capital promotion letter (`e7e8Q`) or a check or mate sign (`+`, `#`)
 makes a reply unusable, and the shared prompt asks for UCI but does not say lowercase or without signs.
 
-Table 3. **Training.** Billed tokens and validation loss from NexCloud's job record (`nextron-cloud report`); charge
+Table 3. **Training.** Billed tokens and validation loss from NexCloud's job record (`nexcloud report`); charge
 at list price.
 
 | | Fine-tuned |
@@ -97,8 +97,8 @@ it gives +3.05 points (95% CI 2.36 to 3.76) over two epochs on the 1M file. Sett
 and replies are written under `recipes/chess_puzzles/`.
 
 ```bash
-pip install "nextron-cloud>=0.3.1" "pyarrow==22.0.0" "chess==1.11.2"
-export NEXTRON_API_KEY=nk_live_...
+pip install "nexcloud>=0.4.0" "pyarrow==22.0.0" "chess==1.11.2"
+export NEXCLOUD_API_KEY=nk_live_...
 
 # 1. Data (free): downloads the Lichess puzzle database and ChessBench's puzzles at pinned versions (0.85 GB) and
 #    writes the training, validation, dev and test files. About 10 min after the download.
@@ -161,12 +161,12 @@ dataset ids with `python recipes/chess_puzzles/train.py --train-file recipes/che
 (uploads and estimates only; free). This is the reference grid at 100,000 puzzles ([results/results.md](results/results.md), Table 3):
 
 ```bash
-nextron-cloud sweep --name chess-lr --model qwen4-35b-a3b --dataset ds_... \
+nexcloud sweep --name chess-lr --model qwen4-35b-a3b --dataset ds_... \
     --param train_type=full --param num_train_epochs=1 --param batch_size=512 --param lr_scheduler_type=cosine \
     --param warmup_ratio=0.03 --param weight_decay=0.1 --param max_grad_norm=1.0 --param seed=42 \
     --param eval_steps=20 --param val_dataset_id=ds_... \
     --grid learning_rate=5e-6,1e-5,2e-5,4e-5,8e-5,1.6e-4         # add --yes to start the jobs
-nextron-cloud report job_... job_...                             # settings, losses, tokens and time side by side
+nexcloud report job_... job_...                             # settings, losses, tokens and time side by side
 ```
 
 Score each sweep job on the 3,000 dev puzzles (`evaluate.py run --job job_... --set dev`) and keep the highest

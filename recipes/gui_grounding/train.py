@@ -24,7 +24,6 @@ import sys
 from pathlib import Path
 
 MODEL = "qwen4-35b-a3b"
-LAYOUT = "1x8-h100"
 DEFAULT_LR = {"full": 1e-5, "lora": 2e-4}
 COMMON = {"batch_size": 64, "lr_scheduler_type": "cosine", "warmup_ratio": 0.03, "weight_decay": 0.1,
           "max_grad_norm": 1.0, "seed": 42, "image_tokens": 2048}
@@ -78,15 +77,15 @@ def main() -> None:
     a = ap.parse_args()
     params = build_params(a.method, a.lr, a.epochs)
     if a.print_params:
-        print(json.dumps({"model": MODEL, "layout": LAYOUT, "params": params}, indent=1))
+        print(json.dumps({"model": MODEL, "params": params}, indent=1))
         return
 
-    from nextron_cloud import NexTron
-    client = NexTron()
+    from nexcloud import NexCloud
+    client = NexCloud()
     job_id = a.job
     if not job_id:
         ds = upload(client, Path(a.train_file))
-        e = client.jobs.estimate(model=MODEL, dataset_id=ds.id, layout=LAYOUT, params=params)
+        e = client.jobs.estimate(model=MODEL, dataset_id=ds.id, params=params)
         print(json.dumps({"dataset": ds.id, "tokens": e.tokens, "steps": e.steps,
                           "hold_usd": None if e.credits is None else e.credits / 100, "enough_balance": e.enough,
                           "truncated_samples": e.truncated_samples, "warnings": e.warnings, "params": e.params}, indent=1))
@@ -97,7 +96,7 @@ def main() -> None:
             return
         name = f"gui {a.method} lr={params['learning_rate']:g} {a.epochs}ep"
         key = hashlib.sha256(json.dumps([ds.id, params, name], sort_keys=True).encode()).hexdigest()[:32]
-        job_id = client.jobs.create(model=MODEL, dataset_id=ds.id, layout=LAYOUT, params=params, name=name,
+        job_id = client.jobs.create(model=MODEL, dataset_id=ds.id, params=params, name=name,
                                     tags=["gui_grounding"], idempotency_key=key).id
         print(f"job {job_id}; it keeps running if this script stops "
               f"(wait again: python recipes/gui_grounding/train.py --job {job_id})", flush=True)

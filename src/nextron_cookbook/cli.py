@@ -1,9 +1,9 @@
-"""nextron-cookbook: run tinker-cookbook recipes on a NexCloud RL run with tested settings.
+"""nexcloud-cookbook: run tinker-cookbook recipes on a NexCloud RL run with tested settings.
 
-    nextron-cookbook list
-    nextron-cookbook show math
-    nextron-cookbook check
-    nextron-cookbook run math max_steps=10 learning_rate=1e-6
+    nexcloud-cookbook list
+    nexcloud-cookbook show math
+    nexcloud-cookbook check
+    nexcloud-cookbook run math max_steps=10 learning_rate=1e-6
 """
 import argparse
 import os
@@ -19,7 +19,7 @@ def run_env():
     missing = [name for name in ("TINKER_BASE_URL", "TINKER_API_KEY") if not os.environ.get(name)]
     if missing:
         raise SystemExit(f"{' and '.join(missing)} not set. Start an RL run first: "
-                         f"`nextron-cloud rl start`, then `eval \"$(nextron-cloud rl env <id>)\"`.")
+                         f"`nexcloud rl start`, then `eval \"$(nexcloud rl env <id>)\"`.")
     if "thinkingmachines" in os.environ["TINKER_BASE_URL"]:
         raise SystemExit("TINKER_BASE_URL points at Tinker, not at a NexCloud RL run.")
 
@@ -39,7 +39,7 @@ def check_model(cmd):
     served = tinker.RestClient().get_server_capabilities().result().supported_models[0].model_name
     if served != asked:
         raise SystemExit(f"This RL run trains {served}; the recipe's tokenizer and chat template are {asked}'s. "
-                         f"The recipes are tested on {MODEL}: `nextron-cloud rl start --model qwen3.8-27b`.")
+                         f"The recipes are tested on {MODEL}: `nexcloud rl start --model qwen3.8-27b`.")
 
 
 def cmd_list(_args):
@@ -54,7 +54,7 @@ def cmd_show(args):
     print(recipe.summary)
     print(f"RL run: max context >= {recipe.min_context}" + (f"; needs {recipe.needs}" if recipe.needs else ""))
     if recipe.extra:
-        print(f"install: nextron-cookbook[{recipe.extra}]")
+        print(f"install: nexcloud-cookbook[{recipe.extra}]")
     print("command (every key=value is the cookbook's own argument; add yours to `run` to replace one):")
     print("  " + shlex.join(["python", "-m", *command(args.recipe, args.overrides)[2:]]))
 
@@ -68,7 +68,7 @@ def cmd_run(args):
     parts = os.environ["TINKER_BASE_URL"].rstrip("/").split("/")   # .../sessions/<id>/tinker
     if parts[-3:-2] == ["sessions"]:
         print(f"\nThe recipe ended (exit {code}). An RL run holds one training loop: stop it now, which also stops "
-              f"billing if the recipe did not end cleanly:\n  nextron-cloud rl stop {parts[-2]} --wait", flush=True)
+              f"billing if the recipe did not end cleanly:\n  nexcloud rl stop {parts[-2]} --wait", flush=True)
     sys.exit(code)
 
 
@@ -86,7 +86,7 @@ def cmd_check(_args):
         tokenizer = tokenizer_utils.get_tokenizer(name)
     except OSError as error:
         raise SystemExit(f"The run answers, but its tokenizer could not be loaded, so no reply is sampled: {error}\n"
-                         f"The recipes here are set up for {MODEL}; nextron-cloud's own calls (`client.rl.connect`) "
+                         f"The recipes here are set up for {MODEL}; nexcloud's own calls (`client.rl.connect`) "
                          f"need no tokenizer.") from None
     sampler = tinker.ServiceClient().create_sampling_client(base_model=name).result()
     prompt = tinker.ModelInput.from_ints(tokenizer.encode("The capital of France is"))
@@ -97,7 +97,7 @@ def cmd_check(_args):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="nextron-cookbook", description=__doc__.split("\n")[0])
+    parser = argparse.ArgumentParser(prog="nexcloud-cookbook", description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list", help="recipes with tested settings").set_defaults(run=cmd_list)
     sub.add_parser("check", help="check the RL run in TINKER_BASE_URL").set_defaults(run=cmd_check)

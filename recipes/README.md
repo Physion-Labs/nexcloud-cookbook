@@ -1,7 +1,7 @@
 # Recipes
 
 Each recipe is a task with the settings we measured on NexCloud, the command that runs it, and the results. The
-scripts use the `nextron-cloud` SDK only, so they are short enough to copy into your own code.
+scripts use the `nexcloud` SDK only, so they are short enough to copy into your own code.
 
 The four ways to train (managed SFT, DPO, RFT, Serverless RL) and the models each runs on are in the
 [top-level README](../README.md).
@@ -44,10 +44,10 @@ see [docs/recipes.md](../docs/recipes.md).
 ## What the settings are tuned for
 
 - **Managed SFT** packs a step by tokens, not samples. `batch_size` sets the samples a step; the recipes size it so
-  each GPU packs about 16K tokens, which gives enough steps on a small dataset at full speed (2,700 tokens/s/GPU on
+  a step packs about 128K tokens, which gives enough steps on a small dataset at full speed (2,700 tokens/s/GPU on
   Qwen3.8-27B). Sweep the learning rate first and watch `val_loss`: on NoRobots it was lowest after about one epoch.
 - **Serverless RL** trains a step in packed rows of a fixed length per GPU (`train` returns `row_tokens` and
   `row_fill`). A row costs about the same however full it is, so the RL recipes size each step to fill the rows
   (`--rows`), aiming at 90%.
 - Sampling is one request per batch (`live.sample(prompts, n=...)`); only your rewards travel back.
-- Gradient clipping is on by default; `nextron-cloud rl start --no-grad-clip` makes a step about 2 s shorter.
+- Gradient clipping is on by default; `nexcloud rl start --no-grad-clip` makes a step about 2 s shorter.

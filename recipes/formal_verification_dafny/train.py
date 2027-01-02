@@ -26,7 +26,6 @@ import sys
 from pathlib import Path
 
 MODEL = "qwen3.8-27b"
-LAYOUT = "1x8-h100"
 METHODS = {"full": {"train_type": "full", "learning_rate": 1e-5},
            "lora-r32": {"train_type": "lora", "learning_rate": 2e-4, "lora_rank": 32, "lora_alpha": 64},
            "lora-r128": {"train_type": "lora", "learning_rate": 5e-5, "lora_rank": 128, "lora_alpha": 256}}
@@ -75,16 +74,16 @@ def main() -> None:
     a = ap.parse_args()
     params = build_params(a.method, a.lr, a.epochs, a.eval_steps)
     if a.print_params:
-        print(json.dumps({"model": MODEL, "layout": LAYOUT, "params": params}, indent=1))
+        print(json.dumps({"model": MODEL, "params": params}, indent=1))
         return
 
-    from nextron_cloud import NexTron
-    client = NexTron()
+    from nexcloud import NexCloud
+    client = NexCloud()
     job_id = a.job
     if not job_id:
         train, val = upload(client, Path(a.train_file)), upload(client, Path(a.val_file))
         params["val_dataset_id"] = val.id
-        e = client.jobs.estimate(model=MODEL, dataset_id=train.id, layout=LAYOUT, params=params)
+        e = client.jobs.estimate(model=MODEL, dataset_id=train.id, params=params)
         echo = e.params or {}
         changed = {k: (v, echo.get(k)) for k, v in params.items() if echo.get(k) != v}
         print(json.dumps({"dataset": train.id, "val_dataset": val.id, "tokens": e.tokens, "steps": e.steps,
@@ -99,7 +98,7 @@ def main() -> None:
             return
         name = f"dafny {a.method} lr={params['learning_rate']:g} {a.epochs}ep"
         key = hashlib.sha256(json.dumps([train.id, params, name], sort_keys=True).encode()).hexdigest()[:32]
-        job_id = client.jobs.create(model=MODEL, dataset_id=train.id, layout=LAYOUT, params=params, name=name,
+        job_id = client.jobs.create(model=MODEL, dataset_id=train.id, params=params, name=name,
                                     tags=["formal_verification_dafny"], idempotency_key=key).id
         print(f"job {job_id}; it keeps running if this script stops "
               f"(wait again: python recipes/formal_verification_dafny/train.py --job {job_id})", flush=True)

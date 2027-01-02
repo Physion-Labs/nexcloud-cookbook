@@ -23,7 +23,6 @@ import sys
 from pathlib import Path
 
 MODEL = "qwen3.8-27b"
-LAYOUT = "1x8-h100"
 DEFAULT_LR = {"full": 1e-5, "lora": 4e-4}
 LORA_DEFAULTS = {"lora_rank": 32, "lora_alpha": 64}  # not sent; refused if the server echoes other values
 DATA = "recipes/multimodal_videoqa/data"
@@ -72,15 +71,15 @@ def main() -> None:
     a = ap.parse_args()
     params = build_params(a.method, a.lr, a.epochs, a.max_grad_norm)
     if a.print_params:
-        print(json.dumps({"model": MODEL, "layout": LAYOUT, "params": params}, indent=1))
+        print(json.dumps({"model": MODEL, "params": params}, indent=1))
         return
 
-    from nextron_cloud import NexTron
-    client = NexTron()
+    from nexcloud import NexCloud
+    client = NexCloud()
     job_id = a.job
     if not job_id:
         train = upload(client, Path(a.train_file))
-        e = client.jobs.estimate(model=MODEL, dataset_id=train.id, layout=LAYOUT, params=params)
+        e = client.jobs.estimate(model=MODEL, dataset_id=train.id, params=params)
         echo = e.params or {}
         changed = {k: (v, echo.get(k)) for k, v in params.items() if echo.get(k) != v}
         if a.method == "lora":
@@ -97,7 +96,7 @@ def main() -> None:
             return
         name = f"videoqa {a.method} lr={params['learning_rate']:g} {a.epochs}ep"
         key = hashlib.sha256(json.dumps([train.id, params, name], sort_keys=True).encode()).hexdigest()[:32]
-        job_id = client.jobs.create(model=MODEL, dataset_id=train.id, layout=LAYOUT, params=params, name=name,
+        job_id = client.jobs.create(model=MODEL, dataset_id=train.id, params=params, name=name,
                                     tags=["multimodal_videoqa"], idempotency_key=key).id
         print(f"job {job_id}; it keeps running if this script stops "
               f"(wait again: python recipes/multimodal_videoqa/train.py --job {job_id})", flush=True)

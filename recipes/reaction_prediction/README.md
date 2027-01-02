@@ -9,8 +9,8 @@ data are 1,912,965 reactions from SMolInstruct's train split, and the model is t
 items).
 
 **Full fine-tuning beats LoRA on this task: 56.91% vs 50.24% exact match, +6.67 points (95% CI 5.94 to 7.41).** It is
-ahead on both tasks: forward synthesis 74.35% vs 68.73% and retrosynthesis 39.87% vs 32.17%. Both runs train 1 epoch on
-one node of 8 H100s, with the same data and settings except the method and learning rate. Full fine-tuning took **5 h 49
+ahead on both tasks: forward synthesis 74.35% vs 68.73% and retrosynthesis 39.87% vs 32.17%. Both runs train 1 epoch,
+with the same data and settings except the method and learning rate. Full fine-tuning took **5 h 49
 min** of training time and LoRA **4 h 12 min**, for **$253.39** per run either way (253.4 million billed tokens).
 
 ## Results
@@ -36,8 +36,8 @@ Table 1. **Training.** Billed amounts, from NexCloud's job records.
 | Training time | 5 h 49 min | 4 h 12 min |
 
 Full fine-tuning and LoRA cost the same, because NexCloud bills tokens. The full-set LoRA run uses 2e-4 because LoRA's
-subset-best rate (8e-4) diverged on longer runs. NexCloud's job notice reports about 510 samples per step (512 asked;
-each GPU packs 8,477 tokens), so one epoch is 3,745 steps rather than 3,737; the billed tokens equal exactly one pass
+subset-best rate (8e-4) diverged on longer runs. NexCloud's job notice reports about 510 samples per step (512 asked),
+so one epoch is 3,745 steps rather than 3,737; the billed tokens equal exactly one pass
 over the file. The same data and evaluation on Gemma-4-26B-A4B (its own learning rates, no clipping) gives full
 fine-tuning a larger lead at every data size, up to +11.34 points on the full set (53.33% vs 41.99%). Each method was
 trained once, so the intervals cover test sampling only. Details, the learning-rate choice, the data-size runs and the
@@ -49,8 +49,8 @@ commands are in [results/results.md](results/results.md).
 and replies are written under `recipes/reaction_prediction/`.
 
 ```bash
-pip install "nextron-cloud>=0.1.0rc57" "rdkit==2026.9.2" "numpy==2.5.5"
-export NEXTRON_API_KEY=nk_live_...
+pip install "nexcloud>=0.4.0" "rdkit==2026.9.2" "numpy==2.5.5"
+export NEXCLOUD_API_KEY=nk_live_...
 
 # 1. Data (free): downloads SMolInstruct at a pinned revision (692 MB) and builds the train/val/dev/test files.
 #    About 1.4 GB of disk at the end (the zip is kept in data/raw/); about 1 h on 4 cores (estimate).
@@ -113,7 +113,7 @@ cheaper sweep). This is our learning-rate grid for full fine-tuning on the 100,0
 `train_type=lora` and sweep `learning_rate=2e-4,4e-4,8e-4,1e-3`. Each 1-epoch job on the subset costs $13.25.
 
 ```bash
-nextron-cloud sweep --name reaction-lr-full --model qwen3.8-27b --dataset ds_... --layout 1x8-h100 \
+nexcloud sweep --name reaction-lr-full --model qwen3.8-27b --dataset ds_... \
     --param train_type=full --param num_train_epochs=1 --param batch_size=512 --param lr_scheduler_type=cosine \
     --param warmup_ratio=0.03 --param weight_decay=0.1 --param max_grad_norm=0 --param seed=42 --param eval_steps=20 \
     --param val_dataset_id=ds_... --grid learning_rate=5e-6,1e-5,2e-5,4e-5      # add --yes to start the jobs

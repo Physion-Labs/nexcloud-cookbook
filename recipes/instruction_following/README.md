@@ -179,9 +179,9 @@ rows (IFScale 14.69 points lower), and stage 3 without its 10,000 new examples, 
 replies are written under `recipes/instruction_following/`.
 
 ```bash
-pip install "nextron-cloud>=0.3.1" "pyarrow==22.0.0" "pandas==2.2.3" \
+pip install "nexcloud>=0.4.0" "pyarrow==22.0.0" "pandas==2.2.3" \
     "nltk==3.8.1" "langdetect==1.0.9" "absl-py==2.1.0" "immutabledict==4.2.0"
-export NEXTRON_API_KEY=nk_live_...
+export NEXCLOUD_API_KEY=nk_live_...
 
 # 1. Data (free): downloads five Hugging Face datasets at pinned revisions (8.6 GB, checked by sha256) and writes
 #    the three training files and the validation file, each checked against the reference file.
@@ -195,7 +195,7 @@ python recipes/instruction_following/train.py --stage 1 --yes                   
 python recipes/instruction_following/train.py --stage 2 --from-job job_... --yes    # PAID: $15.22
 python recipes/instruction_following/train.py --stage 3 --from-job job_... --yes    # PAID: $3.85
 #    Each finished job's losses are printed and saved in data/jobs/. Table of this recipe's jobs (free):
-python recipes/instruction_following/train.py report     # same rows as: nextron-cloud report --tag instruction_following --table
+python recipes/instruction_following/train.py report     # same rows as: nexcloud report --tag instruction_following --table
 
 # 2b. Optional, instead of the shipped stage-2 replies: write your own with your stage-1 model, then train stage 2 on them.
 python recipes/instruction_following/generate.py --job <stage-1 job>                # price (free)
@@ -252,12 +252,12 @@ python recipes/instruction_following/evaluate.py score $R/stage1_lr_sweep/* $R/s
 job's estimate only. Get the dataset ids from `train.py --stage 1` (it uploads and estimates; free):
 
 ```bash
-nextron-cloud sweep --name if-stage1-lr --model olmo-3-7b --dataset ds_... \
+nexcloud sweep --name if-stage1-lr --model olmo-3-7b --dataset ds_... \
     --param train_type=full --param max_steps=93 --param lr_scheduler_type=linear --param warmup_ratio=0.03 \
     --param weight_decay=0 --param adam_beta1=0.9 --param adam_beta2=0.95 --param max_grad_norm=1.0 \
     --param max_seq_len=65536 --param seed=42 --param eval_steps=9 --param val_dataset_id=ds_... \
     --grid learning_rate=5e-5,8e-5,1.2e-4                  # add --yes to start the jobs ($48.76 each)
-nextron-cloud report job_... job_... job_...               # settings, losses, tokens and time side by side
+nexcloud report job_... job_... job_...               # settings, losses, tokens and time side by side
 ```
 
 The reference grid stopped at 8e-5, the best value (results.md, section 8), so a higher rate may do better. Score each job on the dev prompts
