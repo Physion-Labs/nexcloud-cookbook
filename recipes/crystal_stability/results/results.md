@@ -48,7 +48,7 @@ Table 2. **Training settings.**
 | schedule, warmup, weight decay, max_grad_norm | cosine, 0.03, 0.1, 1.0 | same |
 | max_seq_len, validation | 65,536; sft_val_1k.jsonl every 293 steps | same |
 
-Steps, cost, validation loss and training time: README, Table 1.
+Steps, cost, validation loss and training time: README, Table 2.
 
 **Learning rates.** The learning rates (full 2e-5, LoRA 2e-4) were set before the runs. A sweep on the 100,000-sample
 subset (1 epoch, 196 steps, same settings except `eval_steps` 20) checked them on the dev set.
@@ -79,8 +79,16 @@ Table 4. **Test results**, 5,000 crystals (2,934 formulas).
 | Model | MAE (eV/atom) | Within 0.05 eV/atom (%) | Replies with a number (%) |
 |---|---|---|---|
 | Constant guess (0.177 eV/atom) | 0.2916 | 18.8 | |
+| Untrained, zero-shot (prompt as stored, max_tokens 32) | 0.3596 | 21.6 | 100 |
+| Untrained, one-shot (one training example first, max_tokens 1,024) | 0.3483 | 22.4 | 100 |
 | LoRA | 0.0459 | 70.7 | 100 |
 | Full fine-tuning | 0.0371 | 77.0 | 100 |
+
+The untrained rows serve the base Qwen3.8-27B directly (NexCloud SDK 0.4.0 or later,
+`inference.start(model="qwen3.8-27b")`) and use this recipe's own sampling and scoring code: temperature 0, one reply,
+no system prompt, every reply within its token limit. `evaluate.py run` itself needs a trained job. The one-shot row
+puts the first example of `sft_train_100k.jsonl` (its prompt and `ANSWER:` reply) before each test prompt. The untrained
+model answers `ANSWER: 0.0` for 4,947 of the 5,000 crystals (one-shot: 4,025).
 
 Table 5. **Paired differences**, full fine-tuning − LoRA (`evaluate.py compare`).
 

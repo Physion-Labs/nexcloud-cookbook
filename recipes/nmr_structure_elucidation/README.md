@@ -96,6 +96,8 @@ python recipes/nmr_structure_elucidation/evaluate.py compare $R/full_test.jsonl 
   answer is a miss.
 - **RDKit version.** Canonical SMILES can change between RDKit releases; use the pinned 2026.9.2 for `data.py` and
   `evaluate.py`.
+- **Excluded molecules.** `excluded_molecules.txt` lists 200 molecules that were set aside from an earlier, separate
+  evaluation. They are removed before splitting and appear in no split.
 - **Gradient clipping.** Both runs clip gradients at 1.0 (`max_grad_norm`, sent with every job).
 - **Run-to-run differences.** Greedy decoding on NexCloud is not bit-identical across runs, so scores can differ
   slightly from Figure 1.
